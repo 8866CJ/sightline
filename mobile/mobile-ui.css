@@ -1,0 +1,421 @@
+/* Mobile-only overrides; shared desktop tokens and control appearance stay authoritative. */
+.phone-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#phone-context,#phone-look-actions,#phone-mask-flow,.phone-reset,.phone-home-label{display:none}
+#phone-mask-loupe{position:fixed;z-index:9500;width:96px;height:96px;pointer-events:none;border:2px solid var(--acc);background:var(--sur)}
+#phone-mask-loupe[hidden]{display:none}
+.phone-dialog{position:fixed;inset:0;z-index:9800;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);font-family:var(--sans,system-ui);color:var(--k-color-ink,#f2f0ea)}
+.phone-dialog section{width:100%;max-height:90dvh;overflow:auto;background:var(--k-color-bg,#141414);padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;font-size:calc(16px * var(--phone-text-scale,1))}
+.phone-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-16px;background:inherit;z-index:2}
+body.sk2.mobile-fx .phone-dialog header{display:flex!important;height:auto;padding:0;margin:0;position:sticky;top:-16px}
+.phone-dialog h2{font-size:1.2em;font-weight:500;margin:0}
+.phone-dialog button,#mlib button{font-family:inherit;cursor:pointer;min-height:48px;min-width:48px;background:transparent;color:inherit;border:1px solid var(--bdr,#444);padding:8px 12px;font-size:inherit;border-radius:0}
+.phone-dialog .phone-close{font-size:24px;border:0;flex:none}
+.phone-dialog input:not([type=checkbox]),.phone-dialog select{width:100%;box-sizing:border-box;min-height:48px;margin:6px 0 12px;background:var(--sur,#222);color:inherit;border:1px solid var(--bdr,#555);font:inherit;padding:8px}
+.phone-dialog label{display:block}.phone-dialog label:has(input[type=checkbox]){display:flex;align-items:center;gap:12px;min-height:48px}
+.phone-dialog input[type=checkbox]{width:24px;height:24px}
+.phone-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.phone-dialog-content>button{display:block;width:100%;text-align:left;margin:4px 0}
+.phone-dialog :focus-visible,#mlib :focus-visible,body.sk2.mobile-fx :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.phone-dialog .phone-error,#mlib .phone-error{color:#ff9383}
+.phone-compare-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.phone-compare-pair img{width:100%;height:180px;object-fit:contain;background:#222}
+body.sk2.mobile-fx #cs-rotate{display:none!important}
+body.sk2.mobile-fx .fx-slider,body.sk2.mobile-fx .fx-select,body.sk2.mobile-fx .btn,body.sk2.mobile-fx #fx-sheet-strip button,body.sk2.mobile-fx #fx-looks-cats .btn,body.sk2.mobile-fx #fx-mobile-nav button,body.sk2.mobile-fx .fx-act{min-height:48px!important;min-width:48px;box-sizing:border-box}
+body.sk2.mobile-fx #fx-sheet-strip{gap:12px;padding:0 2px;margin-bottom:0;font-size:14px}
+body.sk2.mobile-fx #fx-sheet-strip button{font-size:calc(14px * var(--phone-text-scale,1));padding:0 6px}
+body.sk2.mobile-fx #fx-actionbar{height:56px;flex-basis:56px}
+body.sk2.mobile-fx .fx-act{color:var(--k-color-ink)}
+body.sk2.mobile-fx .fx-act-home{flex-direction:column;gap:0}
+body.sk2.mobile-fx .fx-act-logo{display:none!important}
+body.sk2.mobile-fx .fx-act-home .fx-act-ic{display:block!important}
+body.sk2.mobile-fx .phone-home-label{display:none}
+body.sk2.mobile-fx #phone-context{display:flex;flex:0 0 auto;gap:4px;padding:0 8px;position:relative;overflow-x:auto}
+body.sk2.mobile-fx #phone-context button{min-height:48px;flex:0 0 auto;background:none;border:0;color:var(--k-color-ink);font:calc(13px * var(--phone-text-scale,1)) var(--sans);padding:4px 8px}
+#phone-original{position:fixed;top:calc(62px + env(safe-area-inset-top));left:12px;background:var(--k-color-bg);color:var(--k-color-ink);padding:8px;z-index:30;font:14px var(--sans);border:1px solid var(--bdr)}
+body.sk2.mobile-fx:not(.sheet-open) #phone-sheet-size{display:none}
+body.sk2.mobile-fx .fx-panel .fx-row{gap:4px 8px;margin:8px 0;min-width:0}
+body.sk2.mobile-fx .fx-panel .fx-label{font-size:calc(14px * var(--phone-text-scale,1));line-height:1.3;white-space:normal}
+body.sk2.mobile-fx .fx-panel .fx-val{min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:flex-end;font-size:calc(14px * var(--phone-text-scale,1));text-decoration:underline;text-underline-offset:4px}
+body.sk2.mobile-fx .fx-panel .phone-reset{display:inline-flex;align-items:center;justify-content:center;order:5;min-height:48px;min-width:48px;padding:0 8px;background:none;border:0;color:var(--k-color-ink);font:13px var(--sans)}
+body.sk2.mobile-fx .fx-panel .fx-slider{flex:1 1 65%;width:auto;margin:0}
+body.sk2.mobile-fx .fx-panel .fx-ctrl-title{min-height:48px;margin-bottom:4px}
+body.sk2.mobile-fx .fx-panel .cs-sub{font-size:calc(14px * var(--phone-text-scale,1));line-height:1.4}
+body.sk2.mobile-fx #fx-mobile-nav{min-height:72px;flex-basis:72px;padding:4px 8px max(8px,var(--sab));gap:8px}
+body.sk2.mobile-fx #fx-mobile-nav .fx-nav-tabs{gap:4px;flex:1;justify-content:space-between;min-width:0}
+body.sk2.mobile-fx #fx-mobile-nav .fx-nav-tabs button{font-size:calc(15px * var(--phone-text-scale,1));padding:0 4px}
+body.sk2.mobile-fx #fx-mobile-nav #fx-nav-export{font-size:calc(14px * var(--phone-text-scale,1));padding:0 12px}
+body.sk2.mobile-fx .phone-tool-search{display:block;padding:8px 12px;flex:0 0 auto}
+body.sk2.mobile-fx #phone-tool-search{min-height:48px;width:100%;border:1px solid var(--bdr);background:var(--sur);color:var(--k-color-ink);padding:8px 12px;font:16px var(--sans);box-sizing:border-box}
+body.sk2.mobile-fx #fx-tool-cats{flex:0 0 52px;padding:0 10px;gap:8px}
+body.sk2.mobile-fx #fx-tool-cats button{min-height:48px;min-width:48px;flex:none;margin:0;padding:8px;font-size:calc(14px * var(--phone-text-scale,1))}
+body.sk2.mobile-fx #fx-tool-grid .fx-sec-btn{min-height:88px;font-size:calc(14px * var(--phone-text-scale,1))}
+body.sk2.mobile-fx #fx-tool-grid .fx-sec-lb{font-size:inherit;overflow-wrap:anywhere}
+body.sk2.mobile-fx #phone-tool-empty{padding:12px;line-height:1.4}
+body.sk2.mobile-fx #phone-look-actions{display:flex;gap:4px;margin:0;flex-wrap:wrap}
+body.sk2.mobile-fx #phone-look-actions button{min-height:48px;min-width:48px;background:none;border:0;color:var(--k-color-ink);font:calc(14px * var(--phone-text-scale,1)) var(--sans);padding:6px 10px}
+body.sk2.mobile-fx #fx-looks-search{min-height:48px;font-size:16px}
+body.sk2.mobile-fx .look-cell .look-nm{font-size:calc(14px * var(--phone-text-scale,1));-webkit-line-clamp:unset;display:block;min-height:0;line-height:1.35;padding:6px 0;overflow-wrap:anywhere}
+body.sk2.mobile-fx.phone-looks-grid #fx-looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:12px}
+body.sk2.mobile-fx.phone-looks-grid .look-cell{width:100%;min-width:0}
+body.sk2.mobile-fx.phone-looks-grid .look-cat-hdr{grid-column:1/-1}
+body.sk2.mobile-fx #phone-mask-flow{display:block;position:sticky;top:0;z-index:5;background:var(--k-color-bg);padding:6px 0;font:calc(14px * var(--phone-text-scale,1)) var(--sans)}
+body.sk2.mobile-fx #phone-mask-flow p{margin:4px 0;line-height:1.4}
+body.sk2.mobile-fx #phone-mask-flow button{min-height:48px;min-width:48px;background:none;border:1px solid var(--bdr);color:var(--k-color-ink);padding:8px;font:inherit}
+body.sk2.mobile-fx #fx-mask-list button{min-height:48px}
+body.sk2.mobile-fx .fx-panel{padding-bottom:calc(var(--kb-h,0px) + 12px)!important}
+body.sk2.mobile-fx .fx-preview-col{min-height:0}
+@media (orientation:landscape) and (max-height:600px), (min-width:700px) and (pointer:coarse){
+  body.sk2.mobile-fx .fx-layout{flex-direction:row;position:relative}
+  body.sk2.mobile-fx .fx-preview-col{flex:1 1 55%;min-width:0;max-height:100%;padding-bottom:76px}
+  body.sk2.mobile-fx .fx-panel{flex:0 0 43%;width:43%!important;height:auto!important;max-height:none!important;order:1;overflow-y:auto;padding-top:8px}
+  body.sk2.mobile-fx:not(.sheet-open) .fx-panel{display:none}
+  body.sk2.mobile-fx #fx-mobile-nav{position:absolute!important;bottom:0!important;left:0;right:0;flex-direction:row!important;height:72px!important;z-index:25}
+  body.sk2.mobile-fx #fx-mobile-nav .fx-nav-tabs{justify-content:flex-start;gap:20px}
+  body.sk2.mobile-fx #fx-actionbar{height:48px;flex-basis:48px}
+  body.sk2.mobile-fx #fx-quicknav{flex-basis:56px;max-height:56px}
+  body.sk2.mobile-fx #fx-quicknav button{height:48px}
+  body.sk2.mobile-fx #fx-mcap{font-size:12px}
+  body.sk2.mobile-fx.tools-open .fx-preview-col{flex:1 1 55%}
+  body.sk2.mobile-fx.tools-open #fx-secnav{left:55%;top:0;bottom:76px;right:0;padding:0}
+  body.sk2.mobile-fx #fx-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 8px 16px}
+  body.sk2.mobile-fx #phone-context{flex-wrap:wrap}
+  .phone-dialog section{max-width:640px;margin:0 auto;max-height:95dvh}
+}
+/* Phones open on the gallery, so the update notice sits above the open gallery, below the .phone-dialog sheets. */
+body:has(#mlib.open) #cs-update{z-index:9100}
+#mlib{position:fixed;inset:0;z-index:9000;background:var(--mbg,#1c1c1c);color:var(--mink,#f2f0ea);display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);font:calc(14px * var(--phone-text-scale,1)) var(--sans,system-ui);box-sizing:border-box}
+#mlib.open{display:flex}#mlib .top,#mlib .mh{display:flex;align-items:center;gap:8px;padding:8px 12px;flex:none}
+#mlib .top .wm{flex:1;font-size:15px}#mlib .top svg{width:24px;height:24px;flex:none}
+#mlib h1{font-size:24px;margin:0;flex:1;letter-spacing:-.02em;font-weight:500}
+#mlib .mh{flex-wrap:wrap}#mlib .mh .pri{background:var(--primary,#e8e2d0);color:#141414}
+#mlib .search-row{display:flex;gap:8px;padding:0 12px 8px}#mlib input[type=search],#mlib select{min-height:48px;min-width:0;box-sizing:border-box;padding:8px;background:transparent;color:inherit;border:1px solid var(--bdr,#555);font:inherit}
+#mlib input[type=search]{flex:1;width:100%}#mlib select{max-width:42%}
+#mlib .tabs{display:flex;overflow-x:auto;gap:4px;padding:0 12px 8px;flex:none;scrollbar-width:none}#mlib .tabs button{flex:none;white-space:nowrap;border:0}#mlib .tabs button.on{box-shadow:inset 0 -2px 0 var(--acc)}
+#mlib .grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px;padding:0 4px calc(8px + env(safe-area-inset-bottom));align-content:start;min-height:0}
+#mlib .cell{position:relative;aspect-ratio:1;background:var(--mcell,#262626);border:0;padding:0;overflow:hidden;touch-action:pan-y}
+#mlib .cell img{width:100%;height:100%;object-fit:cover;display:block}#mlib .cell .nm{position:absolute;bottom:0;left:0;right:0;padding:4px;background:rgba(0,0,0,.75);color:#fff;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#mlib .cell .badge{position:absolute;right:4px;top:4px;background:rgba(0,0,0,.75);color:#fff;padding:4px;font-size:12px}
+#mlib .cell .fav{position:absolute;left:4px;top:4px;background:#141414;color:#fff;padding:4px}
+#mlib .cell.sel{outline:3px solid var(--acc);outline-offset:-3px}#mlib .cell.sel::after{content:'✓';position:absolute;left:4px;top:4px;background:var(--acc);color:#111;padding:4px}
+#mlib .cell.rej img{opacity:.5}#mlib.orig .cell{aspect-ratio:auto}#mlib.orig .cell img{height:auto;min-height:96px}
+#mlib .selbar{display:none;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--bdr,#555);flex:none;flex-wrap:wrap}#mlib.selecting .selbar{display:flex}#mlib .selbar .n{flex:1;min-width:64px}#mlib .selbar .warn{color:#ff9383}
+#mlib .empty{grid-column:1/-1;text-align:center;padding:48px 20px;line-height:1.5}
+#mlib .status{padding:4px 12px;min-height:24px;font-size:14px;flex:none}#mlib .status:empty{display:none}
+#mlib .dt{display:block;font-size:12px}#mlib:not(.dates) .dt{display:none}
+#phone-save-status,#phone-queue{display:none}body.sk2.mobile-fx #phone-save-status{display:block;position:absolute;right:8px;top:calc(116px + env(safe-area-inset-top));font:12px var(--sans);background:var(--k-color-bg);padding:4px;z-index:35;border:0;color:var(--k-color-ink)}
+body.sk2.mobile-fx #phone-queue{display:flex;flex:none;gap:4px;align-items:center;padding:4px 8px;font:14px var(--sans);flex-wrap:wrap}body.sk2.mobile-fx #phone-queue[hidden]{display:none}
+#phone-queue button{min-height:48px;min-width:48px;background:none;border:1px solid var(--bdr);color:var(--k-color-ink);padding:8px;font:inherit}#phone-queue span{flex:1}
+@media (max-width:380px){#mlib .mh h1{flex-basis:100%}body.sk2.mobile-fx #fx-mobile-nav .fx-nav-tabs button{font-size:14px}body.sk2.mobile-fx #fx-mobile-nav #fx-nav-export{padding:0 8px}}
+@media (prefers-reduced-motion:reduce){.phone-dialog *,#mlib *,body.sk2.mobile-fx .look-cell *{animation:none!important;transition:none!important}}
+
+/* Keep readable labels, ranges, exact values and reset in one compact control block. */
+body.sk2.mobile-fx .fx-panel .fx-row:has(>input.fx-slider){display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;grid-template-rows:minmax(26px,auto) 48px;gap:0 4px;margin:4px 0}
+body.sk2.mobile-fx .fx-panel .fx-row:has(>input.fx-slider)>.fx-label{grid-column:1/-1;grid-row:1;width:auto;margin:0;align-self:center}
+body.sk2.mobile-fx .fx-panel .fx-row:has(>input.fx-slider)>.fx-slider{grid-column:1;grid-row:2;width:100%;min-width:0}
+body.sk2.mobile-fx .fx-panel .fx-row:has(>input.fx-slider)>.fx-val{grid-column:2;grid-row:2;width:48px;justify-content:center}
+body.sk2.mobile-fx .fx-panel .fx-row:has(>input.fx-slider)>.phone-reset{grid-column:3;grid-row:2;padding:0;font-size:12px}
+body.sk2.mobile-fx #fx-sheet-strip{padding:0 2px!important;margin-bottom:0!important}
+body.sk2.mobile-fx .fx-ctrl>.fx-ctrl-title{font-size:15px!important;min-height:48px!important;justify-content:space-between}
+#mlib .photo-tile{min-width:0;position:relative;display:flex;flex-direction:column}
+#mlib .photo-tile .cell{width:100%;flex:none}
+#mlib .photo-menu{min-height:48px;width:100%;border:0;border-bottom:1px solid var(--bdr);padding:0;text-align:center}
+#mlib.selecting .photo-menu{display:none}
+body.sk2.mobile-fx .fx-panel:not(:has(.sec-active)){padding-bottom:0!important}
+body.sk2.mobile-fx #phone-save-status{z-index:8999}
+body.sk2.mobile-fx #phone-save-status.phone-error{min-height:48px;min-width:48px;padding:8px;font-size:14px}
+
+@media (orientation:portrait) and (max-width:699px){
+ body.sk2.mobile-fx .fx-preview-col{min-height:calc(240px + var(--phone-queue-height,0px))!important}
+ body.sk2.mobile-fx.sheet-open .fx-panel{max-height:calc(var(--app-h,100svh) - 240px - var(--phone-queue-height,0px) - var(--mnav-h,72px))!important}
+ body.sk2.mobile-fx #fx-wrap{min-height:80px}
+}
+
+/* Roomier phone layout: one slim context row, one-line sliders, fading tab edges. */
+body.sk2.mobile-fx #phone-context{align-items:center;scrollbar-width:none}
+body.sk2.mobile-fx #phone-context::-webkit-scrollbar{display:none}
+body.sk2.mobile-fx #phone-context #phone-queue{margin-left:auto;padding:0;flex-wrap:nowrap;gap:0}
+body.sk2.mobile-fx #phone-context #phone-queue button{border:0;font:calc(13px * var(--phone-text-scale,1)) var(--sans)}
+body.sk2.mobile-fx #phone-context #phone-queue span{flex:none;padding:0 2px;font-size:13px;white-space:nowrap}
+body.sk2.mobile-fx .fx-panel .fx-row:has(>input.fx-slider){grid-template-columns:minmax(72px,30%) minmax(0,1fr) 48px 0;grid-template-rows:48px;gap:0 6px;margin:0;align-items:center}
+body.sk2.mobile-fx .fx-panel .fx-row.phone-changed:has(>input.fx-slider){grid-template-columns:minmax(72px,30%) minmax(0,1fr) 48px 48px}
+body.sk2.mobile-fx .fx-panel .fx-row:has(>input.fx-slider)>.fx-label{grid-column:1;grid-row:1;overflow-wrap:anywhere}
+body.sk2.mobile-fx .fx-panel .fx-row:has(>input.fx-slider)>.fx-slider{grid-column:2;grid-row:1}
+body.sk2.mobile-fx .fx-panel .fx-row:has(>input.fx-slider)>.fx-val{grid-column:3;grid-row:1;width:48px;min-width:48px;justify-content:flex-end;text-decoration:none}
+body.sk2.mobile-fx .fx-panel .fx-row:has(>input.fx-slider)>.phone-reset{grid-column:4;grid-row:1;min-width:48px;padding:0}
+body.sk2.mobile-fx .fx-panel .phone-reset{font-size:0!important}
+body.sk2.mobile-fx .fx-panel .phone-reset::before{content:'↺';font-size:18px}
+body.sk2.mobile-fx .fx-panel .fx-row:not(.phone-changed)>.phone-reset{display:none}
+body.sk2.mobile-fx.sheet-open #fx-sheet-strip,#mlib .tabs{-webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 28px),transparent)}
+#mlib .search-row select{max-width:none;flex:1 1 50%}
+#mlib .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+@media (max-width:380px){#mlib .top .wm{font-size:13px;letter-spacing:.04em}}
+@media (orientation:portrait) and (max-width:699px){
+ body.sk2.mobile-fx .fx-preview-col{min-height:280px!important}
+ body.sk2.mobile-fx.sheet-open .fx-panel{max-height:calc(var(--app-h,100svh) - 280px - var(--mnav-h,72px))!important}
+}
+/* Toasts sit above the bottom bar and clear of the photo controls. */
+body.sk2.mobile-fx #fx-toast{bottom:calc(var(--mnav-h,72px) + 12px + env(safe-area-inset-bottom))!important;z-index:40}
+@media (orientation:landscape) and (max-height:600px), (min-width:700px) and (pointer:coarse){
+  body.sk2.mobile-fx #fx-toast{left:27%!important;top:calc(56px + env(safe-area-inset-top));bottom:auto!important}
+  body.sk2.mobile-fx .fx-panel{flex-basis:38%;width:38%!important}
+  body.sk2.mobile-fx .fx-preview-col,body.sk2.mobile-fx.tools-open .fx-preview-col{flex-basis:62%}
+  body.sk2.mobile-fx.tools-open #fx-secnav{left:62%}
+}
+@media (orientation:portrait) and (max-width:420px){body.sk2.mobile-fx #phone-context{gap:0;padding:0 4px}body.sk2.mobile-fx #phone-context button{padding:4px 6px}body.sk2.mobile-fx #phone-context #phone-queue button{min-width:40px}}
+#mlib .filters{display:none}#mlib.filters-open .filters{display:block}
+/* Save state only surfaces when something needs attention. */
+body.sk2.mobile-fx #phone-save-status:not(.phone-error){display:none}
+#mlib .photo-menu{position:absolute;width:1px;height:1px;min-height:0!important;min-width:0!important;overflow:hidden;clip-path:inset(50%);padding:0;border:0}
+#mlib:not(.names) .cell .fn{display:none}#mlib:not(.names):not(.dates) .cell .nm{display:none}
+#mlib .cell{-webkit-touch-callout:none;user-select:none}
+#phone-compare{display:none}
+body.sk2.mobile-fx .fx-preview-col{position:relative}
+body.sk2.mobile-fx #phone-compare{display:flex;align-items:center;justify-content:center;position:absolute;right:8px;bottom:8px;z-index:20;width:48px;height:48px;padding:0;background:none;border:0;color:var(--k-color-ink);opacity:.45}
+body.sk2.mobile-fx #phone-compare[aria-pressed=true]{opacity:1;color:var(--acc)}
+/* The photo area must not size to the canvas: refitting it otherwise loops (visible flicker with the tool box open). */
+body.sk2.mobile-fx #fx-wrap{flex:1 1 0!important;overflow:hidden}
+/* The tab strip already names the tool: hide the card's own title text, keep its reset/on-off controls. */
+body.sk2.mobile-fx .fx-ctrl>.fx-ctrl-title{font-size:0!important;justify-content:flex-end!important;gap:8px}
+body.sk2.mobile-fx .fx-ctrl>.fx-ctrl-title>*{font-size:13px}
+body.sk2.mobile-fx .fx-ctrl>.fx-ctrl-title.phone-bare{display:none!important}
+body.sk2.mobile-fx:not(.phone-looks-search) #fx-looks-search{display:none}
+body.sk2.mobile-fx #phone-looks-bar{display:flex;align-items:center;gap:4px;min-width:0}
+body.sk2.mobile-fx #phone-looks-bar #fx-looks-cats{flex:1;min-width:0;margin-bottom:0!important}
+body.sk2.mobile-fx #phone-looks-find{flex:none;width:48px;height:48px;padding:0;background:none;border:0;color:var(--k-color-ink);display:flex;align-items:center;justify-content:center}
+body.sk2.mobile-fx #phone-looks-find[aria-pressed=true]{color:var(--acc)}
+/* Expanded look grid scrolls vertically; the strip's sideways-only touch rule trapped it. */
+body.sk2.mobile-fx.phone-looks-grid #fx-looks{touch-action:pan-y!important;overflow-y:visible!important}
+/* Gallery button shows the logo instead of a back chevron. */
+body.sk2.mobile-fx .fx-act-home .fx-act-ic{display:none!important}
+body.sk2.mobile-fx .fx-act-home .fx-act-logo{display:flex!important;align-items:center;justify-content:center}
+body.sk2.mobile-fx .fx-act-home .fx-act-logo svg{width:24px;height:24px}
+body.sk2.mobile-fx #fx-wrap{position:relative}
+/* .phone-has-img is mirrored from #fx-canvas style by mobile-editor.js: a :has() on a style-attribute selector made EVERY inline-style write on the page (e.g. library grid spacers) restyle the whole document (~45ms). */
+body.sk2.mobile-fx #fx-wrap:not(.phone-has-img) #phone-compare{display:none}
+/* Toggles keep the desktop look and sliding knob; only the touch area grows to 48px. */
+body.sk2.mobile-fx .fx-toggle::before{inset:calc((var(--ctl-toggle-h) - 48px)/2) -8px!important}
+/* No per-slider reset buttons on phones. */
+body.sk2.mobile-fx .fx-panel .phone-reset{display:none!important}
+body.sk2.mobile-fx .fx-panel .fx-row.phone-changed:has(>input.fx-slider){grid-template-columns:minmax(72px,30%) minmax(0,1fr) 48px 0}
+/* Edited tools carry the same small accent square in both the icon bar and the thin tab strip. */
+body.sk2.mobile-fx #fx-quicknav [data-sec].edited{position:relative}
+body.sk2.mobile-fx #fx-quicknav [data-sec].edited span{position:relative}
+body.sk2.mobile-fx #fx-quicknav [data-sec].edited span::after{content:''!important;position:absolute;top:-2px;right:-8px;width:6px;height:6px;border-radius:0;background:var(--k-color-accent-a)}
+body.sk2.mobile-fx #fx-sheet-strip button.edited::after{top:8px;right:-6px;width:6px;height:6px}
+body.sk2.mobile-fx.sheet-open #fx-sheet-strip{padding-right:10px!important}
+/* Thin quick bar: labels only, edited square stays. */
+body.sk2.mobile-fx.phone-qn-thin #fx-quicknav{flex-basis:40px!important;max-height:40px!important;min-height:40px!important;align-items:center}
+body.sk2.mobile-fx.phone-qn-thin #fx-quicknav button{height:40px!important;min-height:40px!important;flex-direction:row!important;gap:0;font-size:12px;position:relative}
+body.sk2.mobile-fx.phone-qn-thin #fx-quicknav button span{position:static!important}
+body.sk2.mobile-fx.phone-qn-thin #fx-quicknav button span svg{display:none}
+body.sk2.mobile-fx.phone-qn-thin #fx-quicknav [data-sec].edited span::after{top:8px;right:2px}
+/* Rotate & Flip: no hover/press accent block or spinning icon on touch. */
+body.sk2.mobile-fx .fx-ctrl[data-fxsec=rotate] .btn-icon::after{display:none!important}
+body.sk2.mobile-fx .fx-ctrl[data-fxsec=rotate] .btn-icon,body.sk2.mobile-fx .fx-ctrl[data-fxsec=rotate] .btn-icon *{transform:none!important;transition:none!important;background:transparent!important;color:var(--k-color-ink)!important}
+body.sk2.mobile-fx:not(.phone-tools-search) .phone-tool-search{display:none!important}
+body.sk2.mobile-fx #phone-tools-bar{display:flex;align-items:center;flex:0 0 52px;min-width:0;padding-left:4px}
+body.sk2.mobile-fx #phone-tools-bar #fx-tool-cats{flex:1;min-width:0;padding-left:0}
+body.sk2.mobile-fx #phone-tools-find{flex:none;width:48px;height:48px;padding:0;background:none;border:0;color:var(--k-color-ink);display:flex;align-items:center;justify-content:center}
+body.sk2.mobile-fx #phone-tools-find[aria-pressed=true]{color:var(--acc)}
+#fx-pull-cue{position:fixed;left:50%;transform:translate(-50%,-8px);z-index:9600;padding:8px 14px;background:var(--k-color-bg);color:var(--k-color-ink);border:0;font:13px var(--sans);opacity:0;pointer-events:none;transition:opacity .12s,transform .12s}
+#fx-pull-cue.on{opacity:1;transform:translate(-50%,0)}
+/* Phones: Apply sits beside Cancel under the photo. */
+#btn-crop-apply2{display:none}
+body.mobile-fx #btn-crop-apply2{display:inline-flex;margin-left:8px}
+body.sk2.mobile-fx #fx-canvas-crop{max-height:100%!important;max-width:100%!important;width:auto!important;height:auto!important;margin:auto}
+/* Square crop handles. */
+body.mobile-fx .crop-h{border-radius:0}
+.crop-orient{display:inline-flex;gap:0}
+.crop-orient .btn{min-width:48px;display:inline-flex;align-items:center;justify-content:center;color:var(--k-color-muted)}
+.crop-orient .btn[aria-pressed=true]{color:var(--k-color-ink);box-shadow:inset 0 -2px 0 var(--k-color-accent-a)}
+/* The Looks/Tools/Crop/Export bar is pinned to the bottom in portrait whatever the sheet size. */
+@media (orientation:portrait) and (max-width:699px){
+ body.sk2.mobile-fx #fx-mobile-nav{position:fixed!important;left:0;right:0;bottom:0;z-index:calc(var(--z-overlay,100) + 1)}
+ body.sk2.mobile-fx .fx-layout{padding-bottom:var(--mnav-h,72px)!important;box-sizing:border-box}
+}
+body.sk2.mobile-fx .fx-row.phone-swipe-pick>.fx-label{text-decoration:underline;text-decoration-color:var(--k-color-accent-a);text-decoration-thickness:2px;text-underline-offset:5px;color:var(--k-color-ink)}
+/* Resizable tools grid: its top edge (and the photo above it) follow --tools-top. */
+body.sk2.mobile-fx.tools-open #fx-secnav{top:var(--tools-top,min(34vh,280px))!important}
+body.sk2.mobile-fx.tools-open .fx-preview-col{flex:0 0 var(--tools-top,min(34vh,280px))!important;min-height:0!important;max-height:var(--tools-top,min(34vh,280px))}
+#phone-tools-handle{display:none}
+body.sk2.mobile-fx.tools-open #phone-tools-handle{display:flex;flex:0 0 24px;align-items:center;justify-content:center;touch-action:none;cursor:ns-resize}
+#phone-tools-handle span{width:32px;height:2px;background:var(--k-color-muted)}
+/* Looks strips scroll sideways, but must hand vertical swipes to the sheet (pan-x alone trapped them). */
+body.sk2.mobile-fx #fx-looks,body.sk2.mobile-fx #fx-looks-cats{touch-action:pan-x pan-y!important;overscroll-behavior-x:contain}
+body.sk2.mobile-fx .fx-panel{-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+/* No empty title row where the tool name used to be. */
+body.sk2.mobile-fx .fx-ctrl>.fx-ctrl-title{min-height:0!important;margin-bottom:0!important;padding:0!important}
+body.sk2.mobile-fx .fx-ctrl>.fx-ctrl-title:not(.phone-bare){min-height:36px!important}
+/* Status-bar area matches the app (it showed pure black), and the action bar tucks up under it. */
+html:has(body.sk2.mobile-fx){background:var(--k-color-bg,#141414)}
+body.sk2.mobile-fx{padding-top:max(2px,calc(var(--sat) - 10px))}
+body.sk2.mobile-fx::before{content:'';position:fixed;top:0;left:0;right:0;height:var(--sat);background:var(--k-color-bg,#141414);pointer-events:none;z-index:0}
+/* The on/off switch used to sit alone on its own 44px row above every tool's description. Float it
+   into the first content row's right edge instead, so every tool starts 36-44px higher. */
+body.sk2.mobile-fx .fx-ctrl.sec-active{position:relative}
+body.sk2.mobile-fx .fx-ctrl.sec-active>.fx-ctrl-title:not(.phone-bare):has(+:is(.cs-sub,.fx-sub,.adj-scope-row,.btn-row,.fx-fields)){position:absolute;top:2px;right:6px;margin:0!important;padding:0!important;min-height:0!important;height:48px;z-index:3;width:48px;min-width:48px;justify-content:center!important}
+/* The 48px corner chip carries only the Reset control. In a multi-card group (.sk2-dup-title) the desktop rule that prints the card name via ::before still applied, pushing the Reset cluster ~30px past the chip and giving .fx-panel a horizontal overflow (ui_audit FRAGMENT at 700px). */
+body.sk2.mobile-fx .fx-ctrl.sec-active>.fx-ctrl-title:not(.phone-bare):has(+:is(.cs-sub,.fx-sub,.adj-scope-row,.btn-row,.fx-fields))::before{display:none}
+body.sk2.mobile-fx .fx-ctrl.sec-active>.fx-ctrl-title:not(.phone-bare):has(+:is(.cs-sub,.fx-sub,.adj-scope-row,.btn-row,.fx-fields)){overflow:hidden}
+body.sk2.mobile-fx .fx-ctrl.sec-active>.fx-ctrl-title:not(.phone-bare)+:is(.cs-sub,.fx-sub,.adj-scope-row,.btn-row),body.sk2.mobile-fx .fx-ctrl.sec-active>.fx-ctrl-title:not(.phone-bare)+.fx-fields>:first-child:not(#cv-ar-chips){padding-right:56px;min-height:48px;box-sizing:border-box}
+body.sk2.mobile-fx .fx-ctrl.sec-active>.fx-ctrl-title:not(.phone-bare)+.cs-sub{display:flex;align-items:center;margin:0}
+body.sk2.mobile-fx #fx-pull-cue{display:none!important}
+/* Tab strip is opaque edge to edge: the side fade let scrolled controls (icons, values) show through behind it. */
+body.sk2.mobile-fx.sheet-open #fx-sheet-strip{-webkit-mask-image:none!important;mask-image:none!important;background:var(--k-color-bg)!important;z-index:20}
+body.sk2.mobile-fx .fx-panel{box-shadow:none!important}
+/* Resize grips: same visual height, but a much bigger touch target (they were ~18-24px, easy to miss,
+   which made the sheet feel fixed-size). Slightly bolder bar so it reads as draggable. */
+body.sk2.mobile-fx #phone-tools-handle{position:relative}
+body.sk2.mobile-fx #fx-sheet-handle,body.sk2.mobile-fx #phone-tools-handle{touch-action:none}
+body.sk2.mobile-fx #fx-sheet-handle::before,body.sk2.mobile-fx #phone-tools-handle::before{content:'';position:absolute;left:0;right:0;top:-16px;bottom:-14px}
+body.sk2.mobile-fx #fx-sheet-handle .fx-sheet-bar{width:44px!important;height:4px!important;border-radius:2px!important;background:var(--k-color-muted)!important}
+body.sk2.mobile-fx #phone-tools-handle span{width:44px;height:4px;border-radius:2px}
+/* Bottom bar: icon beside each label. */
+body.sk2.mobile-fx #fx-mobile-nav button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+body.sk2.mobile-fx #fx-mobile-nav .fx-nav-ic{display:inline-flex;flex:0 0 auto;width:18px;height:18px}
+body.sk2.mobile-fx #fx-mobile-nav .fx-nav-ic svg{width:18px;height:18px;display:block}
+@media (max-width:380px){body.sk2.mobile-fx #fx-mobile-nav button{gap:4px}body.sk2.mobile-fx #fx-mobile-nav .fx-nav-ic,body.sk2.mobile-fx #fx-mobile-nav .fx-nav-ic svg{width:16px;height:16px}}
+/* Gallery settings: bare icon, no outline box. */
+#mlib .top button[data-a=settings]{border:0!important;background:none!important;box-shadow:none!important;padding:0 4px;min-width:48px;display:flex;align-items:center;justify-content:center}
+#mlib .top button[data-a=settings] svg{width:24px;height:24px}
+/* Gallery Select / Import / Studio: shorter boxes (touch height stays comfortable via the row's own padding). */
+#mlib .mh button{min-height:36px;padding:4px 12px;align-self:center}
+/* Approved wordmark styling (matches the desktop brand name): bold, uppercase, tight tracking. */
+#mlib .top .wm{font-family:var(--sans);font-weight:700;font-size:20px;line-height:1;letter-spacing:-.02em;text-transform:uppercase;color:var(--k-color-ink,inherit);white-space:nowrap}
+@media (max-width:380px){#mlib .top .wm{font-size:17px;letter-spacing:-.02em}}
+/* Gallery / Studio switch lives in the top bar beside the wordmark, styled like the desktop toggle:
+   bold lowercase words, muted until active, 2px bar divider, accent block behind the active one. */
+#mlib .top{gap:8px}
+#mlib .top .wm{flex:0 1 auto;min-width:0;font-size:17px}
+#mlib .top .vtog{display:flex;align-items:center;margin-left:auto;flex:none}
+#mlib .vtog button{min-height:36px;min-width:0;border:0;background:transparent;color:var(--k-color-muted);font:700 17px/1 var(--sans);letter-spacing:-.03em;text-transform:none;padding:0 8px;position:relative}
+#mlib .vtog button+button{margin-left:9px}
+#mlib .vtog button+button::before{content:'';position:absolute;left:-6px;top:10px;bottom:10px;width:2px;background:var(--k-color-muted)}
+/* #111 not #fff: white on the #ff3b1f accent is 3.56:1 (fails 4.5:1); ink is 5.3:1 */
+#mlib .vtog button.on{color:#111;background:var(--k-color-accent-a)}
+#mlib .vtog button.on+button::before,#mlib .vtog button:has(+button.on)::before{display:none}
+#mlib .top button[data-a=settings]{flex:none;margin-left:0}
+#mlib .mh{justify-content:flex-end}
+@media (max-width:380px){#mlib .top .wm{font-size:14px}#mlib .vtog button{font-size:15px;padding:0 6px}}
+/* Gallery action bar: Select + Import pinned to the bottom like the Studio Looks/Tools/Export bar. */
+#mlib .mh{order:90;flex:0 0 auto;flex-wrap:nowrap;align-items:stretch;gap:0;padding:0 0 max(8px,env(safe-area-inset-bottom));background:var(--k-color-bg,#141414);border-top:1px solid var(--bdr,#333);justify-content:stretch}
+#mlib .selbar{order:91}
+#mlib.selecting .mh{display:none}
+#mlib .mh button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 16px;border:0;font:600 15px var(--sans);letter-spacing:0}
+#mlib .mh button svg{width:18px;height:18px;flex:none}
+#mlib .mh .pri{flex:0 0 42%;background:color-mix(in srgb,var(--k-color-accent-a,#ff3b1f) 80%,#000);color:#fff}
+/* The tools panel already ends above the bottom bar, so the grid's 60-70px clearance padding just left a dead band. */
+body.sk2.mobile-fx #fx-tool-grid{padding-bottom:8px!important}
+/* Looks row: browse / strength / favourite are icon buttons on the category row. */
+body.sk2.mobile-fx #phone-looks-bar #phone-look-actions{flex:none;flex-wrap:nowrap;gap:0;margin:0}
+body.sk2.mobile-fx #phone-look-actions button{padding:0;display:inline-flex;align-items:center;justify-content:center}
+body.sk2.mobile-fx #phone-look-actions button svg{width:20px;height:20px}
+body.sk2.mobile-fx #phone-look-actions button[aria-pressed=true],body.sk2.mobile-fx #phone-look-actions #phone-look-fav.on{color:var(--acc)}
+body.sk2.mobile-fx #phone-look-fav.on svg{fill:currentColor}
+body.sk2.mobile-fx #phone-look-actions button:disabled{opacity:.35}
+/* A tool's first control sits right under the tab strip. */
+body.sk2.mobile-fx .fx-ctrl.sec-active>:first-child,body.sk2.mobile-fx .fx-ctrl.sec-active>.fx-ctrl-title+*{margin-top:0!important}
+/* Small inline controls keep their look but get a 44px+ touch area. */
+body.sk2.mobile-fx .fx-panel :is(.fx-info-i,.hsl-chip,.pc-chip){position:relative}
+body.sk2.mobile-fx .fx-panel :is(.fx-info-i,.hsl-chip,.pc-chip)::after{content:'';position:absolute;inset:-9px -6px}
+/* Gallery tab strip: opaque, no side fade (scrolled content showed through the fade). */
+#mlib .tabs{-webkit-mask-image:none!important;mask-image:none!important;background:var(--mbg,#1c1c1c);position:relative;z-index:2}
+body.sk2.mobile-fx :is(.chip-tap>.btn.bgh,.fx-panel .seg>button,.fx-panel .fx-title-right>*:not(.fx-toggle),.btn-frame-shuffle){position:relative}
+body.sk2.mobile-fx :is(.chip-tap>.btn.bgh,.fx-panel .seg>button,.fx-panel .fx-title-right>*:not(.fx-toggle),.btn-frame-shuffle)::after{content:'';position:absolute;inset:-9px -6px}
+body.sk2.mobile-fx .btn-frame-shuffle{min-height:40px}
+/* Studio top bar: same Gallery / Studio switch as the gallery header (desktop-style: bold words, muted until active, bar divider, accent block on the active one). */
+body.sk2.mobile-fx #fx-actionbar .vtog{display:flex;align-items:center;flex:0 0 auto}
+body.sk2.mobile-fx #fx-actionbar .vtog button{min-height:36px!important;min-width:0!important;border:0;background:transparent;color:var(--k-color-muted);font:700 15px/1 var(--sans);letter-spacing:-.03em;padding:0 7px;position:relative;cursor:pointer}
+body.sk2.mobile-fx #fx-actionbar .vtog button+button{margin-left:8px}
+body.sk2.mobile-fx #fx-actionbar .vtog button+button::before{content:'';position:absolute;left:-5px;top:9px;bottom:9px;width:2px;background:var(--k-color-muted)}
+body.sk2.mobile-fx #fx-actionbar .vtog button.on{color:#111;background:var(--k-color-accent-a)}
+body.sk2.mobile-fx #fx-actionbar .vtog button.on::before{display:none}
+body.sk2.mobile-fx #fx-actionbar .fx-act{min-width:40px}
+.vtog{display:none}
+body.sk2.mobile-fx #fx-actionbar .vtog,#mlib .vtog{display:flex}
+/* Dialog / sheet checkboxes use the same on/off switch as the tools: the square flips over into the other half. */
+.phone-dialog input[type=checkbox],#mlib input[type=checkbox],#fx-more-menu input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:32px;height:16px;min-width:32px;min-height:16px;margin:0 4px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:inset 0 0 0 1px var(--k-color-muted,#888);cursor:pointer;vertical-align:middle}
+.phone-dialog input[type=checkbox]::before,#mlib input[type=checkbox]::before,#fx-more-menu input[type=checkbox]::before{content:'';position:absolute;inset:-14px -8px}
+.phone-dialog input[type=checkbox]::after,#mlib input[type=checkbox]::after,#fx-more-menu input[type=checkbox]::after{content:'';position:absolute;top:0;left:0;width:16px;height:16px;background:var(--k-color-ink,#f2f0ea);transform-origin:bottom right;transition:transform .14s var(--k-motion-easing,ease)}
+.phone-dialog input[type=checkbox]:checked,#mlib input[type=checkbox]:checked,#fx-more-menu input[type=checkbox]:checked{background:var(--k-color-accent-a,#ff3b1f);box-shadow:none}
+.phone-dialog input[type=checkbox]:checked::after,#mlib input[type=checkbox]:checked::after,#fx-more-menu input[type=checkbox]:checked::after{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.phone-dialog input[type=checkbox]::after,#mlib input[type=checkbox]::after,#fx-more-menu input[type=checkbox]::after{transition:none}}
+/* Gallery colours follow the gallery's own background setting (--mbg / --mink, which includes a Light option), not the app theme:
+   mixing the two put dark text on a dark gallery in light mode and vice versa. */
+#mlib .top .wm{color:var(--mink)}
+#mlib .vtog button{color:color-mix(in srgb,var(--mink) 55%,transparent)}
+#mlib .vtog button+button::before{background:color-mix(in srgb,var(--mink) 55%,transparent)}
+#mlib .vtog button.on{color:#111}
+#mlib .top button[data-a=settings]{color:var(--mink)}
+#mlib .mh{background:var(--mbg);border-top-color:color-mix(in srgb,var(--mink) 18%,transparent)}
+#mlib .mh button:not(.pri){color:var(--mink);background:transparent}
+#mlib .tabs button{color:var(--mink)}
+#mlib input[type=checkbox]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mink) 55%,transparent)}
+#mlib input[type=checkbox]::after{background:var(--mink)}
+/* Selection bar: plain text buttons (no outlines), with a Cancel at the start. */
+#mlib .selbar{background:var(--mbg);border-top-color:color-mix(in srgb,var(--mink) 18%,transparent);flex-wrap:nowrap;gap:0;padding:0 8px calc(8px + env(safe-area-inset-bottom))}
+#mlib .selbar button{border:0!important;background:transparent;color:var(--mink);min-height:52px;padding:0 12px;font:600 15px var(--sans)}
+#mlib .selbar button:disabled{opacity:.4}
+#mlib .selbar .n{flex:1;text-align:center;min-width:0;white-space:nowrap}
+#mlib .selbar .warn{color:#ff9383}
+/* The hard-coded black status-bar cap showed as a black strip above the Studio (the gallery overlay covers it); match the app instead. */
+#status-cap{background:var(--k-color-bg,#141414)!important}
+/* Sliders move only when the thumb itself is grabbed. The JS guard in mobile-editor.js could not stop the app's own
+   input listeners (toggle "turned on", recipe write) from running before it rolled the value back, so take the track out of
+   hit-testing instead: touches on the line fall through (the panel scrolls), the 22px square still drags. */
+body.mobile-fx input[type=range].fx-slider{pointer-events:none}
+body.mobile-fx input[type=range].fx-slider::-webkit-slider-thumb{pointer-events:auto}
+/* Quick tools bar: ten buttons, scrolls sideways instead of squeezing. */
+body.sk2.mobile-fx #fx-quicknav{justify-content:flex-start;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+body.sk2.mobile-fx #fx-quicknav::-webkit-scrollbar{display:none}
+body.sk2.mobile-fx #fx-quicknav button{flex:0 0 auto;min-width:64px;padding:0 6px;white-space:nowrap}
+/* Quick bar swipe-to-resize needs vertical touches delivered to JS, not the sideways scroller. */
+body.sk2.mobile-fx #fx-quicknav{overflow-y:hidden;touch-action:pan-x}
+/* Thin (text-only) strip: every button, including All FX and Previous, is the same plain label. */
+body.sk2.mobile-fx.phone-qn-thin #fx-quicknav button{display:flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;flex:0 0 auto;min-width:64px;color:var(--k-color-muted)}
+body.sk2.mobile-fx.phone-qn-thin #fx-quicknav button>span{display:none!important}
+/* Web desktop (no mobile-fx): the looks magnifier is unstyled; keep it a usable tap target. */
+body:not(.mobile-fx) #phone-looks-find{min-width:28px;min-height:28px}
+/* Instant photo stand-in (mobile-library openPhoto): thumbnail over the gallery until the real image is installed. */
+#phone-standin{position:fixed;inset:0;z-index:9001;display:flex;align-items:center;justify-content:center;background:var(--mbg,#1c1c1c);pointer-events:none;opacity:1;transition:opacity .12s ease-out}
+#phone-standin img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+#phone-standin.out{opacity:0}
+@media (prefers-reduced-motion:reduce){#phone-standin{transition:none}}
+
+/* Export sheet: one clear primary action, the app's own accent on the slider. */
+.phone-dialog .mm-export{display:flex;flex-direction:column;gap:12px}
+.phone-dialog .mm-export .mm-presets{display:flex;gap:8px;margin:0}
+.phone-dialog .mm-export .mm-presets button{flex:1;min-width:0;border:1px solid var(--bdr,#444);color:inherit}
+.phone-dialog .mm-export .mm-presets button.on{border-color:var(--k-color-accent-a,#ff3b1f);box-shadow:inset 0 -2px 0 var(--k-color-accent-a,#ff3b1f)}
+.phone-dialog .mm-export select{margin-bottom:0}
+.phone-dialog .mm-export [data-options]{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.phone-dialog .mm-quality{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center}
+.phone-dialog .mm-quality input[type=range]{grid-column:1/-1;grid-row:2;min-height:44px;margin:0;padding:0;border:0;background:transparent;accent-color:var(--k-color-accent-a,#ff3b1f)}
+.phone-dialog .mm-quality output{grid-column:2;grid-row:1;font-variant-numeric:tabular-nums}
+.phone-dialog .mm-export .mm-est{text-align:left;margin:0}
+.phone-dialog .mm-export .mm-go{width:100%;min-height:56px;border:0;background:color-mix(in srgb,var(--k-color-accent-a,#ff3b1f) 80%,#000);color:#fff;font-weight:600}
+.phone-dialog .mm-export .mm-note{margin:0;font-size:.85em;opacity:.75}
+
+/* Gallery on a computer: a centred sheet, a bigger grid, and photo actions on hover. */
+body.deskx .phone-dialog{align-items:center;justify-content:center}
+body.deskx .phone-dialog section{max-width:520px;max-height:84vh;padding-bottom:16px}
+body.deskx #mlib .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;padding:0 12px 12px}
+body.deskx #mlib .filters{display:block}
+body.deskx #mlib .mh,body.deskx #mlib .selbar{justify-content:flex-end}
+body.deskx #mlib .mh button,body.deskx #mlib .mh .pri{flex:0 0 200px}
+@media (hover:hover){
+ #mlib:not(.selecting) .photo-tile:hover .photo-menu,#mlib .photo-menu:focus-visible{right:4px;top:4px;width:36px;height:36px;clip-path:none;background:rgba(0,0,0,.75);color:#fff;z-index:1}
+ #mlib .photo-tile:hover .badge{visibility:hidden}
+}
+body.deskx #phone-queue{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:4px;background:var(--k-color-bg);border:1px solid var(--bdr);font:14px var(--sans)}
+body.deskx #phone-queue[hidden]{display:none}
+body.deskx #phone-queue button{border:0;min-height:36px;min-width:36px}
+body.deskx #phone-queue button:disabled{opacity:.4}
+body.deskx #phone-queue span{flex:none;padding:0 4px;white-space:nowrap}
+#ni-continue{display:block;min-height:48px;margin:4px auto;padding:0 16px;background:none;border:1px solid var(--bdr);color:var(--k-color-ink,var(--txt));font:15px var(--sans);cursor:pointer;pointer-events:auto}
+
+/* Sightline: back to the camera (phone layouts only) */
+.sl-camera{display:none}
+body.mobile-fx .sl-camera{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:44px;padding:0 14px;border:1px solid var(--bdr,#555);border-radius:999px;background:none;color:inherit;font:600 14px var(--sans,system-ui);cursor:pointer}
+/* Room for the Camera button: the logo only repeated it, and small phones drop the label of the view you are already in. */
+body.sk2.mobile-fx #fx-actionbar .fx-act-home{display:none!important}
+@media (max-width:374px){body.sk2.mobile-fx #fx-actionbar .vtog button.on{display:none}}

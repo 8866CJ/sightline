@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- The camera page may only talk to its own site, whatever a library tries. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sightline</title>
+<meta name="description" content="A free camera that helps you find the shot and line it up. Photos stay on your phone.">
+<meta name="theme-color" content="#18211f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sightline">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<!-- Offline support comes from the editor's worker. Its first-visit reload exists for RAW decoding, which this page
+     doesn't do, and it would land in the middle of the camera permission prompt, so it is switched off here. -->
+<script>window.coi={coepDegrade:()=>false,coepCredentialless:()=>false,quiet:true};
+try{sessionStorage.csIsolateReloads=2}catch(e){}</script>
+<script src="coi-serviceworker.min.js"></script>
+<link rel="stylesheet" href="camera/style.css">
+</head>
+<body data-mode="live">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h10"/></symbol>
+  <symbol id="i-torch" viewBox="0 0 24 24"><path d="M7 3h10v4l-3 4v10h-4V11L7 7zM7 7h10M12 14v2"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9M9.5 2.5h5"/></symbol>
+  <symbol id="i-ev" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></symbol>
+  <symbol id="i-guides" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></symbol>
+  <symbol id="i-pose" viewBox="0 0 24 24"><circle cx="13" cy="4.6" r="2.1"/><path d="m5 8.5 5 1.5 4.5-.5 3.5 4M11 10l-.5 5-3 6M10.5 15l4 2 .5 4.5"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><path d="M3.5 8V3.500H8M16 3.500h4.500V8M20.5 16v4.500H16M8 20.500H3.500V16"/><circle cx="12" cy="12" r="3.2"/></symbol>
+  <symbol id="i-draw" viewBox="0 0 24 24"><path d="M5 11V5h6M19 13v6h-6" /><path d="M15.5 4v7M12 7.500h7"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 7.500h16v12H4zM6.5 4.500h11M4 16l4.5-4 4 3.5 3-2.5 4.5 3.5"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 4v10M8 10.500l4 4 4-4M4 16v4h16v-4"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4.5 10.500A8 8 0 0 1 19 8M19.5 13.500A8 8 0 0 1 5 16M19.5 3.500V8H15M4.5 20.500V16H9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3.5 12h16M13 5.500l6.5 6.5-6.5 6.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/></symbol>
+  <symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 3v18M9 7v10H3.500zM15 7v10h5.500z"/></symbol>
+</svg>
+
+<main id="cam">
+  <header class="top">
+    <button id="menu" class="ic" aria-label="About and options"><svg><use href="#i-menu"/></svg></button>
+    <span class="gap"></span>
+    <button id="torch" class="ic" aria-label="Light" aria-pressed="false" hidden><svg><use href="#i-torch"/></svg></button>
+    <button data-tray="timer" class="ic" aria-expanded="false"><svg><use href="#i-timer"/></svg><b id="timerN"></b></button>
+    <button data-tray="ev" class="ic" aria-expanded="false"><svg><use href="#i-ev"/></svg><b id="evN"></b></button>
+    <button data-tray="guides" class="ic" aria-expanded="false" aria-label="Grid and level"><svg><use href="#i-guides"/></svg></button>
+    <button data-tray="aspect" class="ic txt" aria-expanded="false"><span id="aspectN">3:4</span></button>
+  </header>
+
+  <div class="stagebox">
+    <div id="stage">
+      <video id="v" playsinline muted autoplay aria-label="Camera view"></video>
+      <div id="gridlines" hidden></div>
+      <div id="pose" hidden></div>
+      <div id="frame" tabindex="0" role="group" aria-label="Your frame. Arrow keys move it, plus and minus resize it." hidden><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i></div>
+      <div id="level" hidden><i></i><i></i><i></i></div>
+      <div id="sweep"></div>
+      <div id="reticle"></div>
+      <div id="chip" hidden><svg><use href="#i-arrow"/></svg><span></span></div>
+      <div id="tray" hidden></div>
+      <div id="count" hidden></div>
+      <div class="low"><div id="toast" role="status" hidden><span></span><button></button></div><div id="zooms"></div></div>
+      <div id="blink"></div>
+    </div>
+  </div>
+
+  <div class="mid">
+    <div class="m live">
+      <button id="poses" class="side"><svg><use href="#i-pose"/></svg>Poses</button>
+      <span class="finder"><button id="find"><svg><use href="#i-find"/></svg>Find a shot</button><button id="draw" aria-label="Add my own frame"><svg><use href="#i-draw"/></svg></button></span>
+      <a id="library" class="side" href="chromasmith-22.html"><svg><use href="#i-library"/></svg>Library</a>
+    </div>
+    <div class="m scan"><p id="scanMsg"></p><button id="scanX" class="soft">Cancel</button></div>
+    <div class="m frame">
+      <button id="frameX" class="ic" aria-label="Remove the frame"><svg><use href="#i-x"/></svg></button>
+      <div id="card"><p id="why"></p><p id="tip"></p><div id="dots"></div></div>
+      <button id="frameNext" class="ic" aria-label="Next shot"><svg><use href="#i-next"/></svg></button>
+      <button id="rescan" class="soft">Rescan</button>
+    </div>
+    <div class="m pose">
+      <button id="poseOff" class="ic" aria-label="Remove the pose"><svg><use href="#i-x"/></svg></button>
+      <button id="poseFlip" class="ic" aria-label="Flip the pose"><svg><use href="#i-mirror"/></svg></button>
+      <input id="poseOp" type="range" min="0.2" max="1" step="0.05" value="0.85" aria-label="Pose opacity">
+      <button id="poseMore" class="soft">Change</button>
+      <button id="poseDone" class="soft strong">Done</button>
+    </div>
+  </div>
+
+  <section id="picker" aria-label="Poses" hidden>
+    <div class="cats" id="cats"><button id="catsX" class="ic" aria-label="Close poses"><svg><use href="#i-x"/></svg></button></div>
+    <div class="list" id="poseList"></div>
+  </section>
+
+  <footer class="bar">
+    <button id="thumb" aria-label="Import a photo"><svg><use href="#i-import"/></svg></button>
+    <button id="shutter" aria-label="Take photo"><i></i></button>
+    <button id="flip" class="round" aria-label="Switch camera"><svg><use href="#i-flip"/></svg></button>
+  </footer>
+</main>
+
+<section id="gate" hidden aria-labelledby="gateT">
+  <svg class="art" viewBox="0 0 320 300" aria-hidden="true">
+    <rect width="320" height="300" fill="#2b4a47"/>
+    <circle cx="214" cy="104" r="25" fill="#f0c98a"/>
+    <path d="M0 176 62 128l44 30 58-60 68 66 40-22 48 34v124H0z" fill="#1f3835"/>
+    <path d="M0 214q80-26 160-6t160-10v102H0z" fill="#152624"/>
+    <path d="M118 300q30-40 22-62t26-34" stroke="#8fa39a" stroke-width="5" fill="none"/>
+    <g class="artframe" fill="none" stroke="#ffe3a1" stroke-width="4"><path d="M98 78V54h24M230 54h24v24M254 210v24h-24M122 234H98v-24"/></g>
+  </svg>
+  <div class="words"><h1 id="gateT"></h1><p id="gateP"></p><ol id="gateL" hidden></ol></div>
+  <div class="acts"><button id="gateGo" class="big"></button><button id="gateImport" class="quiet">Import a photo instead</button></div>
+</section>
+
+<dialog id="review" aria-label="Your photo">
+  <div class="rtop"><button id="rBack" class="ic" aria-label="Back to camera"><svg><use href="#i-x"/></svg></button><p id="rState" role="status"></p></div>
+  <div class="rimg"><img id="rImg" alt="The photo you took"></div>
+  <div id="rStrip"></div>
+  <div class="racts"><button id="rAgain" class="soft">Retake</button><button id="rSave" class="soft">Save or share</button><button id="rEdit" class="big">Edit</button></div>
+</dialog>
+
+<dialog id="about" aria-labelledby="aboutT">
+  <div class="ahead"><h2 id="aboutT">Sightline</h2><button id="aboutX" class="ic" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <p>Photos stay on your phone.</p>
+  <button id="aImport" class="row"><svg><use href="#i-import"/></svg>Import a photo</button>
+  <label class="row"><svg><use href="#i-mirror"/></svg><span>Save selfies mirrored<small>Off saves them the way others see you</small></span><input id="optMirror" type="checkbox"></label>
+  <p class="fine" id="helpP">Tap to focus, if your phone allows it. Double-tap to switch camera. Pinch to zoom. Drag to draw your own frame. The shot finder downloads once, about 30 MB, then works offline.</p>
+  <p class="fine">Editor based on Chromasmith by Tareq Ameer, GPL-3.0. <a href="https://github.com/8866CJ/sightline">Source code</a></p>
+</dialog>
+
+<input id="file" type="file" accept="image/*" hidden>
+<input id="poseFile" type="file" accept="image/*" hidden>
+<p id="say" class="sr" aria-live="polite"></p>
+<noscript><p style="padding:2rem;color:#eef0e6">Sightline needs JavaScript to use the camera.</p></noscript>
+<script type="module" src="camera/app.js"></script>
+</body>
+</html>
