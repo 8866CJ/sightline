@@ -16,14 +16,22 @@ import SwiftUI
 
     static let unfold = """
     #pragma arguments
-    float t; float3 cam; float3 dir; float3 side; float3 up; float tanx; float tany; float plane; float far;
+    float t;
+    float3 cam;
+    float3 dir;
+    float3 side;
+    float3 above;
+    float tanx;
+    float tany;
+    float sheet;
+    float reach;
     #pragma body
     float3 p = _geometry.position.xyz - cam;
     float z = dot(p, dir);
-    bool seen = z > 0.05 && abs(dot(p, side)) < z * tanx && abs(dot(p, up)) < z * tany;
-    float k = clamp(t * 1.6 - 0.6 * clamp(z / far, 0.0, 1.0), 0.0, 1.0);
+    bool seen = z > 0.05 && abs(dot(p, side)) < z * tanx && abs(dot(p, above)) < z * tany;
+    float k = clamp(t * 1.6 - 0.6 * clamp(z / reach, 0.0, 1.0), 0.0, 1.0);
     k = k * k * (3.0 - 2.0 * k);
-    if (seen) { _geometry.position.xyz = cam + p * mix(plane / z, 1.0, k); }
+    if (seen) { _geometry.position.xyz = cam + p * mix(sheet / z, 1.0, k); }
     else { _geometry.color.rgb = _geometry.color.rgb * k; }
     """
 
@@ -39,9 +47,9 @@ import SwiftUI
         let quad = [V3(l, t, -d), V3(rt, t, -d), V3(rt, b, -d), V3(l, b, -d)].map { SCNVector3($0) }
         let g = SCNGeometry(sources: [SCNGeometrySource(vertices: quad), SCNGeometrySource(textureCoordinates: [CGPoint(x: 0, y: 0), CGPoint(x: 1, y: 0), CGPoint(x: 1, y: 1), CGPoint(x: 0, y: 1)])], elements: [SCNGeometryElement(indices: [UInt16(0), 3, 1, 1, 3, 2], primitiveType: .triangles)])
         let m = SCNMaterial(); m.lightingModel = .constant; m.isDoubleSided = true; g.materials = [m]; picture.geometry = g; frame.addChildNode(picture)
-        let q = [V3(l, t, -d), V3(rt, t, -d), V3(rt, b, -d), V3(l, b, -d)], w = d * 0.012
+        let mid = V3((l + rt) / 2, (t + b) / 2, -d), q = [V3(l, t, -d), V3(rt, t, -d), V3(rt, b, -d), V3(l, b, -d)].map { mid + ($0 - mid) * 0.95 + V3(0, 0, d * 0.004) }, w = d * 0.0055
         for i in 0..<4 {
-            for j in [(i + 1) % 4, (i + 3) % 4] { frame.addChildNode(Self.bar(q[i], q[i] + (q[j] - q[i]) * 0.2, w, .init(Color.bright))) }
+            for j in [(i + 1) % 4, (i + 3) % 4] { frame.addChildNode(Self.bar(q[i], q[i] + simd_normalize(q[j] - q[i]) * d * 0.11, w, .init(Color.bright))) }
             frame.addChildNode(Self.bar(.zero, q[i], w * 0.35, UIColor(Color.bright).withAlphaComponent(0.45)))
         }
     }
@@ -56,16 +64,16 @@ import SwiftUI
         let m = points.geometry!.materials[0], f = SCNVector3(first.position), ax = first.m.columns
         m.shaderModifiers = [.geometry: Self.unfold]
         let far = min(6, cloud.v.map { -simd_dot($0 - first.position, back) }.max() ?? 5)
-        for (k, v) in ["t": 0.0, "tanx": Float(first.w) / 2 / first.fx, "tany": Float(first.h) / 2 / first.fy, "plane": reach * 1.002, "far": max(0.5, far)] as [String: Float] { m.setValue(NSNumber(value: v), forKey: k) }
+        for (k, v) in ["t": 0.0, "tanx": Float(first.w) / 2 / first.fx, "tany": Float(first.h) / 2 / first.fy, "sheet": reach * 1.002, "reach": max(0.5, far)] as [String: Float] { m.setValue(NSNumber(value: v), forKey: k) }
         m.setValue(NSValue(scnVector3: f), forKey: "cam"); m.setValue(NSValue(scnVector3: SCNVector3(-back)), forKey: "dir")
-        m.setValue(NSValue(scnVector3: SCNVector3(ax.0.x, ax.0.y, ax.0.z)), forKey: "side"); m.setValue(NSValue(scnVector3: SCNVector3(ax.1.x, ax.1.y, ax.1.z)), forKey: "up")
+        m.setValue(NSValue(scnVector3: SCNVector3(ax.0.x, ax.0.y, ax.0.z)), forKey: "side"); m.setValue(NSValue(scnVector3: SCNVector3(ax.1.x, ax.1.y, ax.1.z)), forKey: "above")
         frame.simdTransform = first.m
         trail()
         picture.geometry!.materials[0].diffuse.contents = try? await rec.lying(0)
         // Start exactly where the video camera stood, with its own field of view: all you see is the photo.
         eye.simdTransform = up.m; eye.camera!.projectionDirection = .horizontal; eye.camera!.fieldOfView = CGFloat(2 * atan(Float(up.w) / 2 / up.fx) * 180 / .pi)
         let mid = cloud.middle, away = simd_distance(mid, first.position), stand = SCNNode()
-        stand.simdPosition = first.position + back * max(0.5, away * 0.55) + V3(up.m.columns.0.x, 0, up.m.columns.0.z) * away * 0.38 + V3(0, away * 0.32, 0)
+        stand.simdPosition = first.position + back * max(0.35, away * 0.3) + V3(up.m.columns.0.x, 0, up.m.columns.0.z) * away * 0.3 + V3(0, away * 0.26, 0)
         stand.simdLook(at: simd_mix(first.position, mid, V3(repeating: 0.62)), up: V3(0, 1, 0), localFront: V3(0, 0, -1))
         var stop: Float = 1
         #if DEBUG

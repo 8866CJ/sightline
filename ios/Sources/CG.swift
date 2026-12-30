@@ -211,10 +211,10 @@ func surroundings(_ rec: Recording, W: Int = 512) throws -> (CGImage, Float) {
     guard let p = CGDataProvider(data: Data(px) as CFData), let img = CGImage(width: W, height: H, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: W * 4, space: Upright.shared.srgb, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue), provider: p, decode: nil, shouldInterpolate: true, intent: .defaultIntent) else { throw Trouble("Not enough memory to light the scene.") }
     return (img, simd_length(light) > 0.001 ? atan2(light.x, light.y) * 180 / .pi : 40)
 }
-/// Which way a point of a SceneKit panorama faces (checked by a test, since Apple doesn't document it).
+/// Which way a point of a SceneKit panorama faces: its middle is -x. Measured with a mirror ball in the tests, since Apple doesn't document it.
 func panoDirection(_ u: Float, _ v: Float) -> V3 {
-    let a = (u - 0.5) * 2 * .pi, e = (0.5 - v) * .pi
-    return V3(sin(a) * cos(e), sin(e), -cos(a) * cos(e))
+    let a = u * 2 * .pi, e = (0.5 - v) * .pi
+    return V3(cos(a) * cos(e), sin(e), sin(a) * cos(e))
 }
 
 /// Saves the whole video with the objects in it.

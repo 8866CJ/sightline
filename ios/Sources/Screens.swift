@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 struct ARPreview: UIViewRepresentable {
     let rec: Recorder
     func makeUIView(context: Context) -> ARSCNView {
-        let v = ARSCNView(); v.session = rec.session; v.delegate = rec; v.automaticallyUpdatesLighting = false; v.rendersCameraGrain = false
+        let v = ARSCNView(); v.session = rec.session; v.delegate = rec; v.automaticallyUpdatesLighting = false; v.rendersCameraGrain = false; v.backgroundColor = .black; v.scene.background.contents = UIColor.black
         rec.session.delegate = rec          // the view must not take over the frames
         return v
     }
@@ -41,7 +41,7 @@ struct RecordScreen: View {
                 }
                 .frame(width: w, height: w / 0.75).clipShape(.rect(cornerRadius: 4)).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            Text(rec.recording ? "Walk slowly around it" : rec.front ? "Hold it within a metre" : "Points show what’s been scanned").font(.subheadline).foregroundStyle(Color.dim).frame(height: 64)
+            Text(rec.recording ? "Walk slowly around it" : rec.front ? "Hold it within a metre" : Recorder.hasLidar ? "Points show what’s been scanned" : "Records video and the camera’s path").font(.subheadline).foregroundStyle(Color.dim).frame(height: 64)
             HStack {
                 Button(action: scans) { ZStack { Color.raised; if let latest { Thumb(rec: latest) } else { Image(systemName: "cube.transparent").font(.title3) } }.frame(width: 54, height: 54).clipShape(.rect(cornerRadius: 13)) }.accessibilityLabel("Your scans").frame(maxWidth: .infinity)
                 Button { rec.toggle() } label: {
@@ -79,15 +79,10 @@ struct Scans: View {
         NavigationStack(path: $path) {
             ScrollView {
                 if items.isEmpty { Empty().containerRelativeFrame(.vertical) { h, _ in h * 0.8 } } else {
+                    // The newest scan leads; the rest follow as a contact sheet.
+                    if let r = items.first { tile(r, 0.86).padding(.bottom, 3) }
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 3), GridItem(.flexible(), spacing: 3)], spacing: 3) {
-                        ForEach(items) { r in
-                            NavigationLink(value: r) {
-                                Color.raised.aspectRatio(0.75, contentMode: .fit).overlay { Thumb(rec: r, side: 700) }.clipped().overlay(alignment: .bottomLeading) {
-                                    HStack(spacing: 6) { Image(systemName: r.info.front ? "face.smiling" : "cube.transparent"); Text(length(r)).monospacedDigit() }.font(.footnote.weight(.semibold)).foregroundStyle(.white).shadow(color: .black.opacity(0.9), radius: 4).padding(10)
-                                }
-                            }.buttonStyle(Shutter()).accessibilityLabel("\(r.info.name), \(length(r))")
-                            .contextMenu { Button("Delete", systemImage: "trash", role: .destructive) { r.delete(); withAnimation(.settle) { items = Recording.all() } } }
-                        }
+                        ForEach(items.dropFirst()) { r in tile(r, 0.75) }
                     }
                 }
             }
@@ -107,6 +102,14 @@ struct Scans: View {
             if a.contains("-open"), let r = items.first { path = [r] }
         }
         #endif
+    }
+    private func tile(_ r: Recording, _ shape: CGFloat) -> some View {
+        NavigationLink(value: r) {
+            Color.raised.aspectRatio(shape, contentMode: .fit).overlay { Thumb(rec: r, side: 1000) }.clipped().overlay(alignment: .bottomLeading) {
+                HStack(spacing: 6) { Image(systemName: r.info.front ? "face.smiling" : "cube.transparent"); Text(length(r)).monospacedDigit() }.font(.footnote.weight(.semibold)).foregroundStyle(.white).shadow(color: .black.opacity(0.9), radius: 4).padding(12)
+            }
+        }.buttonStyle(Shutter()).accessibilityLabel("\(r.info.name), \(length(r))")
+        .contextMenu { Button("Delete", systemImage: "trash", role: .destructive) { r.delete(); withAnimation(.settle) { items = Recording.all() } } }
     }
 }
 private func length(_ r: Recording) -> String { let s = Int((Double(r.info.frames) / r.info.fps).rounded()); return String(format: "%d:%02d", s / 60, s % 60) }
@@ -132,7 +135,7 @@ struct Empty: View {
                 Canvas { g, s in
                     func at(_ x: Double, _ y: Double, _ z: Double) -> CGPoint {      // tips the sheet back and gives it height as e goes from 0 to 1
                         let a = e * 1.02, yy = y * cos(a) - z * e * sin(a), zz = y * sin(a) + z * e * cos(a), p = 3.4 / (3.4 - zz)
-                        return CGPoint(x: s.width / 2 + x * p * s.width * 0.36, y: s.height / 2 + yy * p * s.width * 0.36)
+                        return CGPoint(x: s.width / 2 + x * p * s.width * 0.27, y: s.height / 2 - 20 + yy * p * s.width * 0.27)
                     }
                     for i in 0...34 { for j in 0...44 {
                         let x = Double(i) / 17 - 1, y = (Double(j) / 22 - 1) * 1.3, z = 0.42 * exp(-((x - 0.25) * (x - 0.25) + (y + 0.2) * (y + 0.2)) * 5) + 0.16 * sin(x * 4 + 1) * cos(y * 3)
@@ -410,7 +413,7 @@ struct Export: View {
             else if let file { VStack(spacing: 10) { Image(systemName: "checkmark").font(.system(size: 34, weight: .semibold)).foregroundStyle(Color.bright); Text("Ready").font(.title3.weight(.semibold)); Text(size(file)).foregroundStyle(Color.dim) }.frame(maxWidth: .infinity, maxHeight: .infinity) }
             else {
                 VStack(spacing: 0) {
-                    line("Blender scene", "Tracked camera, scan, points and video", on: .constant(true)).disabled(true)
+                    line("Blender scene", "Tracked camera, scan, points and video", on: .constant(true)).allowsHitTesting(false).accessibilityHint("Always included")
                     line("Depth for each frame", "For compositing", on: $depth)
                     line("Splat training set", "Photos and cameras for Nerfstudio", on: $training)
                 }

@@ -64,7 +64,7 @@ final class Tests: XCTestCase {
     /// Finds out which way SceneKit thinks each part of a panorama faces, by looking at it in a mirror ball.
     func testPanoramaDirections() throws {
         var wrong = 0
-        for d in [V3(0, 0, -1), V3(1, 0, 0), V3(-1, 0, 0), V3(0, 0, 1), V3(0.6, 0.5, -0.6), V3(-0.5, -0.4, 0.7)] {
+        for d in [V3(0.02, 0, -1), V3(1, 0, 0), V3(-1, 0, 0), V3(0, 0, 1), V3(0.6, 0.5, -0.6), V3(-0.5, -0.4, 0.7)] {
             let dir = simd_normalize(d), W = 256, H = 128
             func seen(_ paint: (Int, Int) -> RGB) -> SIMD3<Float> {
                 var px = [UInt8](repeating: 255, count: W * H * 4)
