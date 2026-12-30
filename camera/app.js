@@ -44,7 +44,8 @@ function chip(ic, text, { deg = 0, lit = false } = {}) {
   setIcon(c, ic); c.firstElementChild.style.transform = deg ? `rotate(${deg}deg)` : '';
   c.lastElementChild.textContent = text; c.classList.toggle('lit', lit);
 }
-const buzz = (ms) => navigator.vibrate?.(ms); // Android only: iPhone Safari has no vibration for web pages
+const app = window.webkit?.messageHandlers?.sightline; // set inside the iPhone app (ios/), which can tap back; Safari can't vibrate
+const buzz = (ms, feel = 'tick') => app ? app.postMessage(feel) : navigator.vibrate?.(ms);
 
 function render() {
   B.dataset.mode = posing ? 'pose' : scanning ? 'scan' : F ? 'frame' : 'live';
@@ -186,7 +187,7 @@ function zooms() {
     o.aria ? b.setAttribute('aria-label', o.aria) : b.removeAttribute('aria-label');
     'on' in o ? b.setAttribute('aria-pressed', o.on) : b.removeAttribute('aria-pressed');
     b.className = o.assist ? 'assist' : '';
-    b.onclick = () => (o.ev === undefined ? setZoom(o.to) : setEv(o.ev));
+    b.onclick = () => { buzz(5); o.ev === undefined ? setZoom(o.to) : setEv(o.ev); };
   });
 }
 
@@ -288,7 +289,7 @@ function lose() {
 function light(on) {
   if (F) F.lit = on;
   frameEl.classList.toggle('lit', on); shutter.classList.toggle('lit', on);
-  if (on) { frameEl.classList.remove('lost'); shutter.classList.add('pop'); setTimeout(() => shutter.classList.remove('pop'), 400); buzz(12); }
+  if (on) { frameEl.classList.remove('lost'); shutter.classList.add('pop'); setTimeout(() => shutter.classList.remove('pop'), 400); buzz(12, 'done'); }
 }
 function place() {
   if (!F) return;
@@ -510,7 +511,7 @@ function capture() {
   if (!stream || !v.videoWidth || v.readyState < 2) return toast('The camera is still starting');
   const rect = crop(v.videoWidth, v.videoHeight), vw = v.videoWidth, vh = v.videoHeight;
   const c = view(0, { rect, final: true }), want = luma(v, rect);
-  $('blink').animate(calm.matches ? [{ opacity: .35 }, { opacity: 0 }] : [{ opacity: .9 }, { opacity: 0 }], 130); buzz(8);
+  $('blink').animate(calm.matches ? [{ opacity: .35 }, { opacity: 0 }] : [{ opacity: .9 }, { opacity: 0 }], 130); buzz(8, 'shot');
   const s = { id: Date.now() + ++count / 1000, th: thumbOf(c), kept: false, meta: { takenAt: new Date(), lens: /^[\w ]{0,40}camera$/i.test(track.label) ? track.label : undefined, zoom: +z.toFixed(2), ev } };
   shots.push(s); fly(c); say('Photo taken', true);
   s.ready = jpeg(c).then((b) => { s.blob = b; return put(s); }).catch(() => { shots = shots.filter((x) => x !== s); thumb(); toast('That photo didn’t save. Please take it again.'); });
@@ -640,9 +641,8 @@ D.addEventListener('visibilitychange', () => {
   if (D.hidden) { gen++; stopCount(); cancelFrame(); stop(); }
   else if (S.started && ($('gate').hidden || $('gate').dataset.k !== 'first')) start();
 });
-// Inside the iPhone app (ios/): a way into its 3D side, which needs the camera to itself while it is open.
-const app = window.webkit?.messageHandlers?.sightline;
-if (app) { $('go3d').hidden = false; $('go3d').onclick = () => app.postMessage('3d'); }
+// The app's 3D side needs the camera to itself while it is open.
+if (app) { $('modes').hidden = false; $('go3d').onclick = () => app.postMessage('3d'); }
 window.sightlineCamera = (on) => { if (on) { if (S.started && !stream) start(); } else { gen++; stopCount(); cancelFrame(); stop(); } };
 addEventListener('pageshow', (e) => { if (e.persisted && !stream && S.started) start(); });
 

@@ -31,14 +31,15 @@ jobs:
           cd ios && set -o pipefail
           DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) for x in d[k] if 'iPhone' in x['name'] and 'Pro Max' in x['name']][-1])")
           echo "DEV=$DEV" >> $GITHUB_ENV; xcrun simctl boot $DEV || true
-          xcodebuild -project Sightline.xcodeproj -scheme Sightline -destination "id=$DEV" -derivedDataPath dd test 2>&1 | tee test.log | grep -E "error:|SCAN|BALL|CG video|WEB|Test Case.*(passed|failed)|TEST"
+          xcodebuild -project Sightline.xcodeproj -scheme Sightline -destination "id=$DEV" -derivedDataPath dd test 2>&1 | tee test.log | grep -E "error:|SCAN|BALL|CG video|WEB|PANO|Test Case.*(passed|failed)|TEST"
       - name: Screenshots
         if: always()
         run: |
           mkdir -p /tmp/sightline-out; APP=ios/dd/Build/Products/Debug-iphonesimulator/Sightline.app; ID=io.github.8866cj.sightline
           xcrun simctl install $DEV $APP
           shot() { xcrun simctl terminate $DEV $ID || true; xcrun simctl launch $DEV $ID "${@:3}"; sleep $2; xcrun simctl io $DEV screenshot /tmp/sightline-out/ui-$1.png; }
-          shot web 12; shot list 14 -demo; shot scene 14 -demo -open; shot cg 16 -demo -open -cg; shot export 8 -demo -open -export
+shot 1-web 12; shot 2-record 8 -record; shot 3-empty 7 -demo -empty; shot 4-scans 14 -demo; shot 5-photo 12 -demo -open -unfold 0; shot 6-unfold 12 -demo -open -unfold 0.4; shot 7-scene 16 -demo -open; shot 8-place 24 -demo -open -place; shot 9-export 16 -demo -open -send
+          xcrun simctl terminate $DEV $ID || true; (xcrun simctl io $DEV recordVideo --codec h264 -f /tmp/sightline-out/unfold.mp4 & echo $! > /tmp/pid); sleep 2; xcrun simctl launch $DEV $ID -demo -open; sleep 12; kill -INT $(cat /tmp/pid) || true; sleep 3
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: results, path: "/tmp/sightline-out" }

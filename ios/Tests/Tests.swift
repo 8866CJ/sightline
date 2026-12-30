@@ -61,19 +61,29 @@ final class Tests: XCTestCase {
         try? FileManager.default.removeItem(at: out.appending(path: "export.zip")); try FileManager.default.copyItem(at: zip, to: out.appending(path: "export.zip"))
         XCTAssertGreaterThan(try Data(contentsOf: zip).count, 100_000)
     }
+    /// Finds out which way SceneKit thinks each part of a panorama faces, by looking at it in a mirror ball.
     func testPanoramaDirections() throws {
-        for d in [V3(0, 0, -1), V3(1, 0, 0), V3(-1, 0, 0), V3(0, 0, 1), V3(0.6, 0.5, -0.6)] {
-            let dir = simd_normalize(d), W = 256, H = 128; var px = [UInt8](repeating: 255, count: W * H * 4)
-            for y in 0..<H { for x in 0..<W { let hit = simd_dot(panoDirection((Float(x) + 0.5) / 256, (Float(y) + 0.5) / 128), dir) > 0.97, i = (y * W + x) * 4; px[i] = hit ? 255 : 0; px[i + 1] = 0; px[i + 2] = hit ? 0 : 255 } }
-            let img = CGImage(width: W, height: H, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: W * 4, space: Upright.shared.srgb, bitmapInfo: .init(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue), provider: CGDataProvider(data: Data(px) as CFData)!, decode: nil, shouldInterpolate: true, intent: .defaultIntent)!
-            // Through a mirror ball seen from the opposite side, because that is how it is used.
-            let s = SCNScene(); s.lightingEnvironment.contents = img; s.background.contents = UIColor.black
-            let b = SCNNode(geometry: SCNSphere(radius: 1)), m = SCNMaterial(); m.lightingModel = .physicallyBased; m.metalness.contents = 1.0; m.roughness.contents = 0.0; m.diffuse.contents = UIColor.white; b.geometry!.materials = [m]; s.rootNode.addChildNode(b)
-            let e = SCNNode(); e.camera = SCNCamera(); e.simdPosition = dir * 5; e.simdLook(at: .zero, up: V3(0, 1, 0), localFront: V3(0, 0, -1)); s.rootNode.addChildNode(e)
-            let rr = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil); rr.scene = s; rr.pointOfView = e
-            let c = pixels(rr.snapshot(atTime: 0, with: CGSize(width: 65, height: 65), antialiasingMode: .none).cgImage!)[32 * 65 + 32]
-            XCTAssertGreaterThan(c.x, c.z, "reflection of direction \(d) came out \(c)")
+        var wrong = 0
+        for d in [V3(0, 0, -1), V3(1, 0, 0), V3(-1, 0, 0), V3(0, 0, 1), V3(0.6, 0.5, -0.6), V3(-0.5, -0.4, 0.7)] {
+            let dir = simd_normalize(d), W = 256, H = 128
+            func seen(_ paint: (Int, Int) -> RGB) -> SIMD3<Float> {
+                var px = [UInt8](repeating: 255, count: W * H * 4)
+                for y in 0..<H { for x in 0..<W { let c = paint(x, y), i = (y * W + x) * 4; px[i] = c.x; px[i + 1] = c.y; px[i + 2] = c.z } }
+                let img = CGImage(width: W, height: H, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: W * 4, space: Upright.shared.srgb, bitmapInfo: .init(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue), provider: CGDataProvider(data: Data(px) as CFData)!, decode: nil, shouldInterpolate: true, intent: .defaultIntent)!
+                let s = SCNScene(); s.lightingEnvironment.contents = img; s.background.contents = UIColor.black
+                let b = SCNNode(geometry: SCNSphere(radius: 1)), m = SCNMaterial(); m.lightingModel = .physicallyBased; m.metalness.contents = 1.0; m.roughness.contents = 0.0; m.diffuse.contents = UIColor.white; b.geometry!.materials = [m]; s.rootNode.addChildNode(b)
+                let e = SCNNode(); e.camera = SCNCamera(); e.simdPosition = dir * 5; e.simdLook(at: .zero, up: V3(0, 1, 0), localFront: V3(0, 0, -1)); s.rootNode.addChildNode(e)
+                let rr = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil); rr.scene = s; rr.pointOfView = e
+                _ = rr.snapshot(atTime: 0, with: CGSize(width: 65, height: 65), antialiasingMode: .none)
+                return pixels(rr.snapshot(atTime: 0, with: CGSize(width: 65, height: 65), antialiasingMode: .none).cgImage!)[32 * 65 + 32]
+            }
+            // Which sixteenth across shows up here?
+            let across = (0..<16).filter { k in seen { x, _ in x / 16 == k ? RGB(255, 0, 0) : RGB(0, 0, 255) }.x > 100 }
+            let hit = seen { x, y in simd_dot(panoDirection((Float(x) + 0.5) / 256, (Float(y) + 0.5) / 128), dir) > 0.94 ? RGB(255, 0, 0) : RGB(0, 0, 255) }
+            print("PANO \(d) shows sixteenths \(across) of the width, hit \(hit)")
+            if hit.x < hit.z { wrong += 1 }
         }
+        XCTAssertEqual(wrong, 0, "directions that reflect the wrong part")
     }
     func testObjectsSitInThePicture() async throws {
         let r = try await room(), n = 22, photo = try await r.still(n), c = try Compositor(r), plain = pixels(photo), W = photo.width, H = photo.height

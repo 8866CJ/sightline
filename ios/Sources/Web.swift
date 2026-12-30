@@ -4,7 +4,7 @@ import WebKit
 
 /// Shows the bundled web app from sightline://app/, so it works offline and never contacts a server.
 final class WebHost: NSObject, ObservableObject, WKURLSchemeHandler, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandler {
-    var open3D: () -> Void = {}
+    var open: (String) -> Void = { _ in }
     private(set) lazy var view: WKWebView = {
         let c = WKWebViewConfiguration()
         c.setURLSchemeHandler(self, forURLScheme: "sightline")
@@ -22,7 +22,21 @@ final class WebHost: NSObject, ObservableObject, WKURLSchemeHandler, WKUIDelegat
 
     func camera(_ on: Bool) { view.evaluateJavaScript("window.sightlineCamera?.(\(on))") }
 
-    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) { if m.body as? String == "3d" { open3D() } }
+    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+        switch m.body as? String {
+        case "3d": open("3d")
+        case "scans": open("scans")
+        case "shot": Feel.shot()
+        case "done": Feel.done()
+        case "tick": Feel.tick()
+        default: break
+        }
+    }
+    /// The photo library lives in the editor page.
+    func openPhotos() {
+        view.load(URLRequest(url: URL(string: "sightline://app/chromasmith-22.html")!))
+        Task { for _ in 0..<40 { try? await Task.sleep(nanoseconds: 150_000_000); if (try? await view.evaluateJavaScript("window.MobileLibrary ? (MobileLibrary.open(), true) : false")) as? Bool == true { return } } }
+    }
 
     func webView(_ w: WKWebView, start task: WKURLSchemeTask) {
         guard let url = task.request.url, let root = Bundle.main.resourceURL?.appending(path: "web").standardizedFileURL else { return }

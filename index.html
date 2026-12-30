@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sightline</title>
 <meta name="description" content="A free camera that helps you find the shot and line it up. Photos stay on your phone.">
-<meta name="theme-color" content="#18211f">
+<meta name="theme-color" content="#0b0c0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sightline">
@@ -46,7 +46,6 @@ try{sessionStorage.csIsolateReloads=2}catch(e){}</script>
 <main id="cam">
   <header class="top">
     <button id="menu" class="ic" aria-label="About and options"><svg><use href="#i-menu"/></svg></button>
-    <button id="go3d" class="ic txt" aria-label="3D recording" hidden><span>3D</span></button>
     <span class="gap"></span>
     <button id="torch" class="ic" aria-label="Light" aria-pressed="false" hidden><svg><use href="#i-torch"/></svg></button>
     <button data-tray="timer" class="ic" aria-expanded="false"><svg><use href="#i-timer"/></svg><b id="timerN"></b></button>
@@ -104,10 +103,11 @@ try{sessionStorage.csIsolateReloads=2}catch(e){}</script>
     <button id="shutter" aria-label="Take photo"><i></i></button>
     <button id="flip" class="round" aria-label="Switch camera"><svg><use href="#i-flip"/></svg></button>
   </footer>
+  <nav id="modes" aria-label="Camera mode" hidden><button aria-pressed="true">Photo</button><button id="go3d" aria-pressed="false">3D</button></nav>
 </main>
 
 <section id="gate" hidden aria-labelledby="gateT">
-  <svg class="art" viewBox="0 0 320 300" aria-hidden="true">
+  <svg class="art" viewBox="0 0 320 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <rect width="320" height="300" fill="#2b4a47"/>
     <circle cx="214" cy="104" r="25" fill="#f0c98a"/>
     <path d="M0 176 62 128l44 30 58-60 68 66 40-22 48 34v124H0z" fill="#1f3835"/>

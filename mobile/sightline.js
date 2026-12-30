@@ -95,3 +95,5 @@ function slStampSync(){
   if(i.value!==v&&document.activeElement!==i)i.value=v;
   const none=slEl('stamp-nodate');if(none)none.hidden=!it||!!d;
 }
+
+if(window.webkit?.messageHandlers?.sightline)document.documentElement.classList.add('sl-app'); // inside the iPhone app: scans exist

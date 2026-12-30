@@ -22,7 +22,8 @@ final class Compositor {
     let rec: Recording
     private let scene = SCNScene(), eye = SCNNode(), sun = SCNNode(), hider = SCNNode(), stage = SCNNode()
     private let draw: SCNRenderer
-    private var brightest: Float = 40, hiderFrame = -1
+    private(set) var brightest: Float = 40
+    private var hiderFrame = -1
 
     init(_ rec: Recording) throws {
         self.rec = rec
@@ -38,6 +39,7 @@ final class Compositor {
         let (pano, dir) = try surroundings(rec)
         scene.lightingEnvironment.contents = pano; scene.lightingEnvironment.intensity = 1.1
         brightest = dir
+        _ = draw.snapshot(atTime: 0, with: CGSize(width: 8, height: 8), antialiasingMode: .none)        // SceneKit prepares reflections during the first drawing and only uses them from the second
     }
 
     func set(_ look: Look) {
@@ -63,8 +65,8 @@ final class Compositor {
     }
 
     /// Frame n with the objects in it. `photo` is that frame, upright.
-    func render(_ n: Int, over photo: CGImage) -> CGImage? {
-        let w = photo.width, h = photo.height, s = rec.shot(n).turned(rec.info.turns).sized(w, h)
+    func render(_ n: Int, over photo: CGImage, quick: Bool = false) -> CGImage? {
+        let w = quick ? photo.width / 2 : photo.width, h = quick ? photo.height / 2 : photo.height, s = rec.shot(n).turned(rec.info.turns).sized(w, h)
         eye.simdTransform = s.m
         // Start from SceneKit's own matrix so its depth convention is kept, then put in the real lens.
         eye.camera!.projectionDirection = .vertical; eye.camera!.fieldOfView = 50
@@ -76,7 +78,19 @@ final class Compositor {
         }
         scene.background.contents = photo
         // ponytail: snapshot copies each frame through the CPU; render into a pixel buffer if export feels slow
-        return draw.snapshot(atTime: 0, with: CGSize(width: w, height: h), antialiasingMode: .multisampling4X).cgImage
+        return draw.snapshot(atTime: 0, with: CGSize(width: w, height: h), antialiasingMode: quick ? .none : .multisampling4X).cgImage
+    }
+    /// A small picture of an object for the tray.
+    static func icon(_ kind: String, _ rec: Recording) -> CGImage? {
+        let s = SCNScene(), n = model(kind, in: rec), e = SCNNode(), (lo, hi) = n.boundingBox, mid = SCNVector3((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, (lo.z + hi.z) / 2)
+        s.background.contents = UIColor.clear
+        s.lightingEnvironment.contents = [UIColor(white: 0.6, alpha: 1), UIColor(white: 0.35, alpha: 1), UIColor(white: 1, alpha: 1), UIColor(white: 0.08, alpha: 1), UIColor(white: 0.85, alpha: 1), UIColor(white: 0.25, alpha: 1)]
+        s.rootNode.addChildNode(n); e.camera = SCNCamera(); e.camera!.fieldOfView = 28
+        let far = max(hi.x - lo.x, hi.y - lo.y) * 2.7
+        e.position = SCNVector3(mid.x + far * 0.35, mid.y + far * 0.35, mid.z + far); e.look(at: mid); s.rootNode.addChildNode(e)
+        let r = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil); r.scene = s; r.pointOfView = e; r.autoenablesDefaultLighting = true
+        _ = r.snapshot(atTime: 0, with: CGSize(width: 8, height: 8), antialiasingMode: .none)      // the light is only ready on the second drawing
+        return r.snapshot(atTime: 0, with: CGSize(width: 200, height: 200), antialiasingMode: .multisampling4X).cgImage
     }
 
     /// The seen surface as an invisible sheet that hides what is behind it, moved back a little so noise doesn't nibble at objects.

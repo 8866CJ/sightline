@@ -10,6 +10,8 @@ final class Recorder: NSObject, ObservableObject, ARSessionDelegate, ARSCNViewDe
     @Published var hint: String?
     @Published var problem: String?
     @Published var saved: Recording?
+    @Published var metres: Float?           // to whatever is in the middle of the picture
+    @Published var ready = false            // tracking is solid
 
     let session = ARSession()
     static var hasLidar: Bool { ARWorldTrackingConfiguration.supportsFrameSemantics(.sceneDepth) }
@@ -135,6 +137,11 @@ final class Recorder: NSObject, ObservableObject, ARSessionDelegate, ARSCNViewDe
         default: nil
         }
         if say != hintNow { hintNow = say; DispatchQueue.main.async { self.hint = say } }
+        if f.timestamp - lastLook > 0.12 {
+            lastLook = f.timestamp
+            let m = f.sceneDepth.flatMap { Self.middle($0.depthMap) } ?? f.capturedDepthData.flatMap { Self.middle($0.converting(toDepthDataType: kCVPixelFormatType_DepthFloat32).depthDataMap) }
+            DispatchQueue.main.async { if m != nil || !self.front { self.metres = m }; if self.ready != (say == nil) { self.ready = say == nil } }
+        }
         guard let t = take, f.timestamp - t.last > 1 / fps - 0.006, t.video.isReadyForMoreMediaData else { return }   // the camera can run at 60; keep 30
         if !t.started {
             t.started = true; t.start = f.timestamp
@@ -163,7 +170,13 @@ final class Recorder: NSObject, ObservableObject, ARSessionDelegate, ARSCNViewDe
         let s = Int(f.timestamp - t.start)
         if s != secondsNow { secondsNow = s; DispatchQueue.main.async { self.seconds = s } }
     }
-    private var hintNow: String?, secondsNow = 0
+    private var hintNow: String?, secondsNow = 0, lastLook = 0.0
+    static func middle(_ d: CVPixelBuffer) -> Float? {
+        CVPixelBufferLockBaseAddress(d, .readOnly); defer { CVPixelBufferUnlockBaseAddress(d, .readOnly) }
+        guard let b = CVPixelBufferGetBaseAddress(d) else { return nil }
+        let v = (b + CVPixelBufferGetHeight(d) / 2 * CVPixelBufferGetBytesPerRow(d)).assumingMemoryBound(to: Float32.self)[CVPixelBufferGetWidth(d) / 2]
+        return v.isFinite && v > 0 ? v : nil
+    }
 
     func session(_ s: ARSession, didOutputAudioSampleBuffer b: CMSampleBuffer) {
         guard let t = take, t.started, let a = t.audio, a.isReadyForMoreMediaData, CMSampleBufferGetPresentationTimeStamp(b).seconds >= t.start else { return }
@@ -189,7 +202,7 @@ final class Recorder: NSObject, ObservableObject, ARSessionDelegate, ARSCNViewDe
         return DepthMap(w: w, h: h, mm: mm, conf: conf)
     }
 
-    // MARK: showing what has been scanned, as a mesh over the camera view
+    // MARK: showing what has been scanned, as the same points the finished scan is made of
 
     func renderer(_ r: SCNSceneRenderer, nodeFor a: ARAnchor) -> SCNNode? { a is ARMeshAnchor ? SCNNode() : nil }
     func renderer(_ r: SCNSceneRenderer, didUpdate node: SCNNode, for a: ARAnchor) { draw(a, node) }
@@ -197,9 +210,10 @@ final class Recorder: NSObject, ObservableObject, ARSessionDelegate, ARSCNViewDe
     private func draw(_ a: ARAnchor, _ node: SCNNode) {
         guard let g = (a as? ARMeshAnchor)?.geometry else { return }
         let v = SCNGeometrySource(buffer: g.vertices.buffer, vertexFormat: g.vertices.format, semantic: .vertex, vertexCount: g.vertices.count, dataOffset: g.vertices.offset, dataStride: g.vertices.stride)
-        let e = SCNGeometryElement(data: Data(bytes: g.faces.buffer.contents(), count: g.faces.count * 3 * g.faces.bytesPerIndex), primitiveType: .triangles, primitiveCount: g.faces.count, bytesPerIndex: g.faces.bytesPerIndex)
+        let e = SCNGeometryElement(indices: Array(0..<UInt32(g.vertices.count)), primitiveType: .point)
+        e.pointSize = 0.012; e.minimumPointScreenSpaceRadius = 1; e.maximumPointScreenSpaceRadius = 4
         let s = SCNGeometry(sources: [v], elements: [e]), m = SCNMaterial()
-        m.lightingModel = .constant; m.fillMode = .lines; m.diffuse.contents = UIColor(Color.bright).withAlphaComponent(0.45)
+        m.lightingModel = .constant; m.diffuse.contents = UIColor(Color.bright).withAlphaComponent(0.9)
         s.materials = [m]; node.geometry = s
     }
 }

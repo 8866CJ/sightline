@@ -1,39 +1,32 @@
 import SwiftUI
 
-extension Color {
-    static let paper = Color(red: 0x18 / 255, green: 0x21 / 255, blue: 0x1f / 255), raised = Color(red: 0x26 / 255, green: 0x32 / 255, blue: 0x2f / 255)
-    static let chalk = Color(red: 0xee / 255, green: 0xf0 / 255, blue: 0xe6 / 255), dim = Color(red: 0xb3 / 255, green: 0xbe / 255, blue: 0xb6 / 255)
-    static let bright = Color(red: 1, green: 0xe3 / 255, blue: 0xa1 / 255), ink = Color(red: 0x1b / 255, green: 0x1a / 255, blue: 0x12 / 255)
-}
-struct Big: ButtonStyle {
-    var strong = true
-    func makeBody(configuration c: Configuration) -> some View {
-        c.label.font(.body.weight(.semibold)).padding(.horizontal, 18).frame(minHeight: 50).frame(maxWidth: .infinity)
-            .background(strong ? Color.bright : .raised, in: .rect(cornerRadius: 14)).foregroundStyle(strong ? Color.ink : .chalk).opacity(c.isPressed ? 0.7 : 1)
-    }
-}
-
 @main struct SightlineApp: App {
     var body: some Scene { WindowGroup { Root().preferredColorScheme(.dark).tint(.bright) } }
 }
 
-/// The photo camera and editor (the web app, bundled) with the 3D side on top when it is open.
+/// Two modes of one camera. Photo is the bundled web app; 3D is native. The shutter, corners and mode strip sit in the same place in both.
 struct Root: View {
-    @State private var three = false
+    enum Side { case photo, three, scans }
+    @State private var side: Side = {
+        #if DEBUG
+        let a = CommandLine.arguments
+        if a.contains("-record") { return .three }
+        if a.contains("-demo") { return .scans }
+        #endif
+        return .photo
+    }()
     @StateObject private var web = WebHost()
+    @Environment(\.accessibilityReduceMotion) private var calm
     var body: some View {
         ZStack {
             Color.paper.ignoresSafeArea()
-            WebScreen(host: web).ignoresSafeArea()
-            if three { Shelf(close: { three = false }).transition(.move(edge: .bottom)) }
+            WebScreen(host: web).ignoresSafeArea().opacity(side == .photo ? 1 : 0).accessibilityHidden(side != .photo)
+            if side == .three { RecordScreen(photo: { go(.photo) }, scans: { go(.scans) }).transition(.opacity) }
+            if side == .scans { Scans(camera: { go(.three) }, photos: { web.openPhotos(); go(.photo) }).transition(calm ? .opacity : .move(edge: .bottom)) }
         }
-        .animation(.snappy(duration: 0.25), value: three)
-        .onAppear {
-            web.open3D = { three = true }
-            #if DEBUG
-            if CommandLine.arguments.contains("-demo") { three = true }
-            #endif
-        }
-        .onChange(of: three) { web.camera(!three) }      // only one side can hold the camera
+        .animation(.settle, value: side)
+        .onAppear { web.open = { go($0 == "3d" ? .three : .scans) } }
+        .onChange(of: side) { web.camera(side == .photo) }      // only one side can hold the camera
     }
+    private func go(_ s: Side) { if s != side { Feel.tick(); side = s } }
 }

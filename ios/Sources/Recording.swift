@@ -134,6 +134,12 @@ final class Recording: Identifiable, Hashable {
         if more, reader.status == .failed { throw reader.error ?? Trouble("The video couldn't be read.") }
         reader.cancelReading()
     }
+    /// A small still as the sensor saw it, on its side.
+    func lying(_ n: Int) async throws -> CGImage {
+        let g = AVAssetImageGenerator(asset: AVURLAsset(url: file("video.mov")))
+        g.requestedTimeToleranceBefore = .zero; g.requestedTimeToleranceAfter = .zero; g.maximumSize = CGSize(width: 960, height: 960)
+        return try await g.image(at: CMTime(seconds: frames[n].t + 0.001, preferredTimescale: 600_000)).image
+    }
     /// One upright still, for previews.
     func still(_ n: Int, maxSide: CGFloat = 1280) async throws -> CGImage {
         let g = AVAssetImageGenerator(asset: AVURLAsset(url: file("video.mov")))

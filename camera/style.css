@@ -1,4 +1,4 @@
-:root{--body:#18211f;--raise:#26322f;--line:#465650;--chalk:#eef0e6;--dim:#b3beb6;--bright:#ffe3a1;--ink:#1b1a12;--a:.75;
+:root{--body:#0b0c0b;--raise:#1e1f1d;--line:#3b3c38;--chalk:#f2f1ea;--dim:#aeafa6;--bright:#ffe3a1;--ink:#1b1a12;--a:.75;
   --out:cubic-bezier(.2,.8,.2,1);color-scheme:dark}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -25,7 +25,7 @@ button:active,a.side:active{opacity:.7}
   padding:env(safe-area-inset-top) env(safe-area-inset-right) max(10px,env(safe-area-inset-bottom)) env(safe-area-inset-left)}
 .top{display:flex;padding:0 6px;height:46px}.gap{flex:1}
 .stagebox{container-type:size;display:grid;place-items:center;min-height:0}
-#stage{position:relative;width:min(100cqw,100cqh*var(--a));aspect-ratio:var(--a);overflow:hidden;background:#0c1110;touch-action:none;border-radius:4px;contain:strict}
+#stage{position:relative;width:min(100cqw,100cqh*var(--a));aspect-ratio:var(--a);overflow:hidden;background:#000;touch-action:none;border-radius:4px;contain:strict}
 #v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .2s}
 #stage.wait #v{opacity:0}
 #gridlines{position:absolute;inset:0;pointer-events:none;--g:#fff9;
@@ -59,9 +59,9 @@ button:active,a.side:active{opacity:.7}
 #reticle{position:absolute;width:64px;height:64px;margin:-32px;border:2px solid var(--bright);border-radius:50%;opacity:0;pointer-events:none;box-shadow:0 0 0 1.5px #0007}
 
 #chip{position:absolute;top:10px;left:50%;transform:translateX(-50%);max-width:calc(100% - 20px);width:max-content;display:flex;align-items:center;gap:8px;
-  background:#101715e0;border-radius:12px;padding:8px 14px 8px 10px;font-weight:600;font-size:1rem;line-height:1.2;pointer-events:none}
+  background:#0b0c0be0;border-radius:12px;padding:8px 14px 8px 10px;font-weight:600;font-size:1rem;line-height:1.2;pointer-events:none}
 #chip.lit{background:var(--bright);color:var(--ink)}
-#tray{position:absolute;top:0;left:0;right:0;background:#101715ee;padding:6px 8px;display:flex;gap:6px;justify-content:center;align-items:center;animation:drop .16s var(--out);z-index:3;cursor:default}
+#tray{position:absolute;top:0;left:0;right:0;background:#0b0c0bee;padding:6px 8px;display:flex;gap:6px;justify-content:center;align-items:center;animation:drop .16s var(--out);z-index:3;cursor:default}
 @keyframes drop{from{transform:translateY(-12px);opacity:0}}
 #tray button{min-width:52px;min-height:44px;padding:0 12px;border-radius:10px;font-weight:600}
 #tray button[aria-pressed=true],#picker .cats [aria-pressed=true]{background:var(--chalk);color:var(--ink)}
@@ -72,11 +72,11 @@ button:active,a.side:active{opacity:.7}
 #zooms button *{pointer-events:none} /* the label can change mid-press; the press must stay on the button */
 #zooms{display:flex;gap:4px;align-items:center}
 #zooms button{min-width:44px;height:44px;display:grid;place-items:center}
-#zooms span{min-width:34px;height:34px;padding:0 8px;border-radius:17px;background:#101715cc;display:grid;place-items:center;font-weight:600;font-size:.8125rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+#zooms span{min-width:34px;height:34px;padding:0 8px;border-radius:17px;background:#0b0c0bcc;display:grid;place-items:center;font-weight:600;font-size:.8125rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 #zooms [aria-pressed=true] span{background:var(--chalk);color:var(--ink)}
 #zooms .assist span{height:38px;border-radius:19px;padding:0 13px;background:var(--bright);color:var(--ink);font-size:.875rem;display:flex;gap:5px}
 #zooms .assist svg{width:18px;height:18px;stroke-width:2.2}
-#toast{display:flex;align-items:center;gap:6px;background:#101715f2;border-radius:12px;padding:4px 8px 4px 14px;max-width:calc(100% - 20px);min-height:44px;font-size:.9375rem;line-height:1.25;animation:rise .18s var(--out)}
+#toast{display:flex;align-items:center;gap:6px;background:#0b0c0bf2;border-radius:12px;padding:4px 8px 4px 14px;max-width:calc(100% - 20px);min-height:44px;font-size:.9375rem;line-height:1.25;animation:rise .18s var(--out)}
 #toast button{min-height:44px;padding:0 8px;color:var(--bright);font-weight:650;white-space:nowrap}
 #toast button:empty{display:none}
 @keyframes rise{from{transform:translateY(10px);opacity:0}}
@@ -124,11 +124,11 @@ input[type=range]{height:44px;accent-color:var(--bright)}
 #thumb.has svg{display:none}#thumb.has{box-shadow:0 0 0 2px var(--chalk)}
 .fly{position:fixed;z-index:9;object-fit:cover;border-radius:6px;pointer-events:none;transform-origin:0 0;left:0;top:0}
 
-#gate{position:fixed;inset:0;z-index:5;background:var(--body);display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:20px;
-  padding:calc(env(safe-area-inset-top) + 16px) 20px max(18px,env(safe-area-inset-bottom));max-width:none;justify-items:center;overflow:auto}
+#gate{position:fixed;inset:0;z-index:5;background:var(--body);display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:24px;
+  padding:0 20px max(18px,env(safe-area-inset-bottom));max-width:none;justify-items:center;overflow:auto}
 #gate>*{width:100%;max-width:430px}
-.art{height:100%;min-height:0;border-radius:16px}
-.words h1{font-size:1.75rem;line-height:1.12;font-weight:650;letter-spacing:-.015em;text-wrap:balance}.words p{margin-top:10px;color:var(--dim);line-height:1.45}
+#gate .art{height:100%;min-height:0;width:calc(100% + 40px);max-width:none;mask-image:linear-gradient(#000 72%,transparent)}
+.words h1{font-size:2.25rem;line-height:1.04;font-weight:700;letter-spacing:-.028em;text-wrap:balance}.words p{margin-top:10px;color:var(--dim);line-height:1.45}
 .words ol{padding-left:1.3em;margin-top:10px;display:grid;gap:6px}
 .acts{display:grid;gap:6px}.quiet{min-height:48px;color:var(--chalk);font-weight:550}
 
@@ -148,12 +148,20 @@ dialog::backdrop{background:#0009}
 .row span{flex:1}.row small{display:block;font-weight:400;color:var(--dim)}.row input{width:24px;height:24px;accent-color:var(--bright)}
 .fine{font-size:.875rem;color:var(--dim);border-top:1px solid var(--line);padding-top:10px}.fine a{color:var(--bright);display:inline-block;padding:12px 4px;margin:-12px 0}
 
+/* The mode strip exists only in the iPhone app; its 3D side has the same strip in the same place. */
+#modes{height:40px;display:flex;justify-content:center;gap:4px;margin-top:-4px}
+#modes button{min-width:64px;height:44px;font-size:.8125rem;font-weight:650;letter-spacing:.02em;color:var(--dim)}
+#modes [aria-pressed=true]{color:var(--bright)}
+/* Sliders read as rulers: ticks you slide along, like the dials in the 3D side. */
+#tray input[type=range],.m.pose input[type=range]{appearance:none;-webkit-appearance:none;background:repeating-linear-gradient(90deg,var(--dim) 0 1px,transparent 1px 9px) center/100% 12px no-repeat}
+#tray input[type=range]::-webkit-slider-thumb,.m.pose input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:44px;background:linear-gradient(var(--bright),var(--bright)) center/3px 30px no-repeat}
+
 /* Phone on its side, or a computer: controls move to the right edge. */
 @media (orientation:landscape){
   #cam{grid-template:46px minmax(0,1fr) 64px 108px/minmax(0,1fr) 340px}
   .stagebox{grid-area:1/1/5/2}.top{grid-area:1/2}.mid{grid-area:3/2}.bar{grid-area:4/2}
   #picker{left:auto;width:340px;right:env(safe-area-inset-right);bottom:172px}
-  #gate{grid-template:1fr auto/minmax(0,1fr) minmax(0,1fr);column-gap:32px}#gate .art{grid-row:1/3}.words{align-self:end}#gate>*{max-width:560px}
+  #gate{grid-template:1fr auto/minmax(0,1fr) minmax(0,1fr);column-gap:32px}#gate .art{grid-row:1/3;width:100%;mask-image:none}.words{align-self:end}#gate>*{max-width:560px}
   #about{margin:auto;border-radius:20px}
 }
 @media (orientation:landscape) and (max-height:330px){.bar{height:84px}}
