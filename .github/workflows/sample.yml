@@ -1,0 +1,40 @@
+# Renders the sample scan and the icon. "preview" in ios/sample/mode makes three stills; "final" makes everything.
+name: Sample scene
+on: { push: { branches: [ios-app], paths: ["ios/sample/**", ".github/workflows/sample.yml"] } }
+permissions: { contents: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { mode: "${{ steps.m.outputs.mode }}" }
+    steps: [{ uses: actions/checkout@v4 }, { id: m, run: 'echo "mode=$(cat ios/sample/mode)" >> $GITHUB_OUTPUT' }]
+  still:
+    runs-on: ubuntu-latest
+    needs: plan
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { what: [still, icon, mesh] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -yqq libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 >/dev/null
+          pip install -q "bpy>=4.2,<5" "numpy<2" --extra-index-url https://download.blender.org/pypi/
+          python ios/sample/room.py ${{ matrix.what }} out 2>&1 | grep -vE "^(Fra:|Saved|$)" | tail -40; ls -la out
+      - uses: actions/upload-artifact@v4
+        with: { name: "sample-${{ matrix.what }}", path: out }
+  frames:
+    runs-on: ubuntu-latest
+    needs: plan
+    if: needs.plan.outputs.mode == 'final'
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { from: [0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -yqq libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 >/dev/null
+          pip install -q "bpy>=4.2,<5" "numpy<2" --extra-index-url https://download.blender.org/pypi/
+          python ios/sample/room.py frames out ${{ matrix.from }} $((${{ matrix.from }} + 8)) 2>&1 | grep -E "Error|error|Traceback" || true; ls out | wc -l
+      - uses: actions/upload-artifact@v4
+        with: { name: "sample-frames-${{ matrix.from }}", path: out }

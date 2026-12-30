@@ -1,7 +1,7 @@
 # Builds the iPhone app on GitHub's Macs. The unsigned Sightline.ipa is on the run's page, for Sideloadly.
 name: iPhone app
 on:
-  push: { branches: [ios-app], paths: ["ios/**", "camera/**", "mobile/**", "vendor/**", "*.html", ".github/workflows/ios.yml"] }
+  push: { branches: [ios-app], paths: ["ios/**", "!ios/sample/**", "camera/**", "mobile/**", "vendor/**", "*.html", ".github/workflows/ios.yml"] }
   workflow_dispatch:
 permissions: { contents: read }
 jobs:
