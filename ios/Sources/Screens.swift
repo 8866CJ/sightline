@@ -223,7 +223,8 @@ struct Place: View {
     @State private var tray = false
     @State private var icons: [String: CGImage] = [:]
     @State private var dial = Dial.size
-    @State private var size0: Float?, turn0: Float?
+    @State private var size0: Float?
+    @State private var turn0: Float?
     @Environment(\.dismiss) private var dismiss
     enum Dial: String, CaseIterable { case size = "Size", turn = "Turn", sun = "Light", shadow = "Shadow" }
     init(rec: Recording) { self.rec = rec; _model = StateObject(wrappedValue: CGModel(rec)) }
