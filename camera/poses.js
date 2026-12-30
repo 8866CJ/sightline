@@ -1,8 +1,10 @@
 // Pose outlines, and a guide traced from any photo. Contract: ARCHITECTURE.md.
 import DATA from './poses/data.js';
+import FIGURES from './poses/figures.js';
 
 export const POSES = DATA.map(([id, name, category, tip, d]) => ({ id, name, category, tip,
-  svg: `<svg viewBox="0 0 300 400" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>` }));
+  svg: `<svg viewBox="0 0 300 400" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`,
+  tile: ((b, [x, y, r, e]) => `<svg viewBox="${x} ${y} ${r - x} ${e - y}"><path class="b" fill-rule="evenodd" d="${b}"/><path class="l" d="${d}"/></svg>`)(...FIGURES[id]) }));
 
 const url = (path) => new URL(path, import.meta.url).href;
 let segmenter = null;

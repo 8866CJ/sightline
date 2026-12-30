@@ -17,7 +17,8 @@ export function guidance(box, { canZoomIn = true, canZoomOut = true } = {}) {
   if (!aligned) {
     const off = Math.max(Math.abs(dx), Math.abs(dy));
     const pan = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'Move right' : 'Move left') : (dy > 0 ? 'Move down' : 'Move up');
-    if (off >= 0.08) text = pan;
+    const both = Math.min(Math.abs(dx), Math.abs(dy)) > off * 0.5; // say what the arrow shows
+    if (off >= 0.08) text = both ? `Move ${dy > 0 ? 'down' : 'up'} and ${dx > 0 ? 'right' : 'left'}` : pan;
     else if (zoom > 1.09) text = canZoomIn ? `Zoom in ${zoom.toFixed(1)}x` : 'Step closer';
     else if (zoom < 0.92) text = canZoomOut ? `Zoom out ${(1 / zoom).toFixed(1)}x` : 'Step back';
     else text = pan + ' a little';
@@ -454,12 +455,12 @@ function reasonFor(c, full, subject, a) {
     balance: () => 'Balanced framing',
     horizon: () => Math.abs(hy - 1 / 3) < 0.07 ? 'Horizon on the upper third' : Math.abs(hy - 2 / 3) < 0.07 ? 'Horizon on the lower third' : null,
     symmetry: () => c.terms.symmetry > 0.2 ? 'Centred and symmetrical' : null,
-    model: () => 'AI rates this framing highest',
+    model: () => 'Strongest framing',
   };
   const gains = Object.keys(say).map(k => [k, (c.terms[k] || 0) - (full.terms[k] || 0)]).sort((p, q) => q[1] - p[1]);
   for (const [k, gain] of gains) {
     const text = gain > 0.1 && say[k]();
-    if (text) return text === 'AI rates this framing highest' && c.rank ? 'AI likes this framing too' : text;
+    if (text) return text === 'Strongest framing' && c.rank ? 'Another strong framing' : text;
   }
   return c.rank ? 'A different take' : 'Best overall balance';
 }

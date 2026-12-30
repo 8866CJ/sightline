@@ -60,7 +60,7 @@ import SwiftUI
 
     func show(_ cloud: Mesh, calm: Bool) async {
         let first = rec.shot(0), up = first.turned(rec.info.turns), back = V3(up.m.columns.2.x, up.m.columns.2.y, up.m.columns.2.z)
-        points.geometry = geometry(cloud, size: rec.info.front ? 0.004 : 0.016)
+        points.geometry = geometry(faded(cloud), size: rec.info.front ? 0.004 : 0.016)
         let m = points.geometry!.materials[0], f = SCNVector3(first.position), ax = first.m.columns
         m.shaderModifiers = [.geometry: Self.unfold]
         let far = min(6, cloud.v.map { -simd_dot($0 - first.position, back) }.max() ?? 5)
@@ -73,7 +73,7 @@ import SwiftUI
         // Start exactly where the video camera stood, with its own field of view: all you see is the photo.
         eye.simdTransform = up.m; eye.camera!.projectionDirection = .horizontal; eye.camera!.fieldOfView = CGFloat(2 * atan(Float(up.w) / 2 / up.fx) * 180 / .pi)
         let mid = cloud.middle, away = simd_distance(mid, first.position), stand = SCNNode()
-        stand.simdPosition = first.position + back * max(0.35, away * 0.3) + V3(up.m.columns.0.x, 0, up.m.columns.0.z) * away * 0.3 + V3(0, away * 0.26, 0)
+        stand.simdPosition = first.position + back * max(0.3, away * 0.2) + V3(up.m.columns.0.x, 0, up.m.columns.0.z) * away * 0.18 + V3(0, away * 0.16, 0)        // off to the side enough to feel the depth, not so far that you look behind things nobody filmed
         stand.simdLook(at: simd_mix(first.position, mid, V3(repeating: 0.62)), up: V3(0, 1, 0), localFront: V3(0, 0, -1))
         var stop: Float = 1
         #if DEBUG
@@ -123,6 +123,22 @@ import SwiftUI
         guard p.count > 1 else { return }
         let g = SCNGeometry(sources: [SCNGeometrySource(vertices: p)], elements: [SCNGeometryElement(indices: (0..<UInt32(p.count - 1)).flatMap { [$0, $0 + 1] }, primitiveType: .line)]), m = SCNMaterial()
         m.lightingModel = .constant; m.diffuse.contents = UIColor(Color.bright); g.materials = [m]; path.geometry = g
+    }
+    /// The place ends where the filming did. Points only ever seen at the rim of the picture sink into the dark, so it ends softly instead of torn.
+    private func faded(_ m: Mesh) -> Mesh {
+        let shots = stride(from: 0, to: rec.frames.count, by: max(1, rec.frames.count / 24)).map { rec.shot($0) }.map { ($0, $0.m.inverse) }
+        let dark = V3(11, 12, 11); var out = m
+        for i in m.v.indices {
+            var rim: Float = 0
+            for (s, inv) in shots {
+                guard let q = s.project(m.v[i], inv) else { continue }
+                rim = max(rim, min(min(q.u, Float(s.w) - q.u) / Float(s.w), min(q.v, Float(s.h) - q.v) / Float(s.h)))
+                if rim > 0.09 { break }
+            }
+            let k = min(1, max(0, rim / 0.09)), e = k * k * (3 - 2 * k)
+            if e < 1 { let c = V3(Float(m.c[i].x), Float(m.c[i].y), Float(m.c[i].z)), f = dark + (c - dark) * e; out.c[i] = RGB(UInt8(f.x), UInt8(f.y), UInt8(f.z)) }
+        }
+        return out
     }
     private func geometry(_ mesh: Mesh, size: CGFloat) -> SCNGeometry {
         let col = mesh.c.map(\.linear), stride = MemoryLayout<V3>.stride

@@ -225,7 +225,7 @@ function cancelFrame(quiet) { scanId++; scanning = false; F = null; clearTimeout
 function pick(i, box, small) {
   const s = F.shots[i];
   Object.assign(F, { i, box: { ...box }, from: { ...s.box }, lit: false, lost: false, g: null, hold: true });
-  $('why').textContent = s.reason; $('tip').textContent = [s.move, tiltText(s.tilt), s.own ? '' : F.light].filter(Boolean).slice(0, 2).join(' · ');
+  $('why').textContent = s.reason; light(false); // a new frame starts unlit, or the shutter stays lit for the last one
   $('dots').innerHTML = F.shots.length > 1 ? F.shots.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('') : '';
   $('frameNext').hidden = F.shots.length < 2;
   $('rescan').hidden = true;
@@ -238,6 +238,8 @@ function step(d) { // other shots were found in the same scene: carry over how t
   const i = (F.i + d + F.shots.length) % F.shots.length, a = F.from, c = F.box, k = c.w / a.w, n = F.shots[i].box;
   pick(i, { x: c.x + (n.x - a.x) * k, y: c.y + (n.y - a.y) * k, w: n.w * k, h: n.h * k });
 }
+// Advice on getting there goes away on arrival: "Lined up" and "Tilt up" can't both be true.
+function tips() { const s = F.shots[F.i]; $('tip').textContent = (F.lit ? [!s.own && F.light] : [s.move, tiltText(s.tilt), !s.own && F.light]).filter(Boolean).slice(0, 2).join(' · '); }
 const tiltText = (t) => { const n = Math.round(Math.abs(t || 0)); return n < 2 ? '' : `Tilt ${n}° ${(t > 0) !== mirrored ? 'right' : 'left'}`; };
 
 async function follow(small) { // (re)attach the tracker to the frame as it is now
@@ -287,7 +289,7 @@ function lose() {
   $('rescan').hidden = false; $('frameNext').hidden = true; $('rescan').textContent = F.shots[0].own ? 'Reset' : 'Rescan';
 }
 function light(on) {
-  if (F) F.lit = on;
+  if (F) { F.lit = on; if (F.shots) tips(); }
   frameEl.classList.toggle('lit', on); shutter.classList.toggle('lit', on);
   if (on) { frameEl.classList.remove('lost'); shutter.classList.add('pop'); setTimeout(() => shutter.classList.remove('pop'), 400); buzz(12, 'done'); }
 }
@@ -448,7 +450,7 @@ async function openPicker() {
   $('cats').replaceChildren(...cats.map((c) => { const b = D.createElement('button'); b.textContent = c[0].toUpperCase() + c.slice(1); b.setAttribute('aria-pressed', c === cat); b.onclick = () => { cat = c; $('picker').hidden = true; openPicker(); }; return b; }), $('catsX'));
   const mk = (pic, name, on, fn) => { const b = D.createElement('button'); b.innerHTML = `<span class="pic">${pic}</span><span></span>`; b.lastChild.textContent = name; b.setAttribute('aria-pressed', on); b.onclick = fn; return b; };
   $('poseList').replaceChildren(
-    ...list.filter((p) => p.category === cat).map((p) => mk(poseSvg(p.svg), p.name, pose?.id === p.id, () => usePose(p, poseSvg(p.svg)))),
+    ...list.filter((p) => p.category === cat).map((p) => mk(p.tile || poseSvg(p.svg), p.name, pose?.id === p.id, () => usePose(p, poseSvg(p.svg)))),
     mk(icon('import'), 'From a photo', pose?.id === 'photo', () => $('poseFile').click()));
   $('picker').hidden = false;
 }

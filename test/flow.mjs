@@ -42,6 +42,7 @@ try {
   await p.waitForFunction(() => document.body.dataset.mode === 'frame', null, { timeout: 60000 }); await p.waitForTimeout(500); await snap('shot');
   const off = () => p.evaluate(() => parseFloat(frame.style.width) < 85); // take a shot that needs some moving
   for (let i = 0; i < 3 && !await off() && await p.locator('#frameNext').isVisible(); i++) { await p.click('#frameNext'); await p.waitForTimeout(300); }
+  assert.ok(await p.evaluate(() => shutter.classList.contains('lit') === /Lined up/.test(chip.textContent)), 'the shutter and the hint agree');
   assert.ok(photo || await off(), 'offers something other than the view as it is'); await snap('next');
   const told = [];
   for (let i = 0; i < 60 && !await p.locator('#shutter.lit').count(); i++) {
@@ -64,6 +65,7 @@ try {
   await p.click('#rEdit'); await p.waitForURL(/chromasmith/);
   const ready = () => p.waitForFunction(() => window.MobileLibrary?.currentId && !MobileLibrary.isOpening && fxImages.length, null, { timeout: 60000 });
   await ready(); await p.waitForTimeout(1500); await snap('editor');
+  assert.ok(await p.evaluate(() => [...document.querySelectorAll('#fx-actionbar button')].every((b) => !b.offsetWidth || b.getBoundingClientRect().right <= innerWidth + 1)), 'every button in the top bar is on the screen');
   await p.evaluate(async () => { fxSection('borders'); await slFrame('specs'); toggleFX('stamp'); }); await p.waitForTimeout(1200); await snap('framed');
   assert.ok(await p.evaluate(() => getFXParams().stamp && slDate(curItem())), 'the photo carries its own date');
   await p.locator('#fx-mobile-nav').getByText('Export').click(); await p.locator('button:has-text("Export photo")').last().click();

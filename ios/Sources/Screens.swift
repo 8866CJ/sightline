@@ -80,7 +80,7 @@ struct Scans: View {
             ScrollView {
                 if items.isEmpty { Empty { r in items = Recording.all(); path = [r] } } else {
                     // The newest scan leads; the rest follow as a contact sheet.
-                    if let r = items.first { tile(r, 0.86).padding(.bottom, 3) }
+                    if let r = items.first { tile(r, items.count == 1 ? 0.68 : 0.86).padding(.bottom, 3) }
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 3), GridItem(.flexible(), spacing: 3)], spacing: 3) {
                         ForEach(items.dropFirst()) { r in tile(r, 0.75) }
                     }
@@ -90,7 +90,7 @@ struct Scans: View {
             .safeAreaInset(edge: .top) {
                 HStack(spacing: 8) { Text("Scans").font(.system(size: 28, weight: .bold)).tracking(-0.5).accessibilityAddTraits(.isHeader); Spacer(); Button("Camera", action: camera).buttonStyle(Pill()); Button("Photos", action: photos).buttonStyle(Pill()) }.padding(.horizontal, 12).padding(.vertical, 8).background(Color.paper)
             }
-            .safeAreaInset(edge: .bottom) { if items.isEmpty { Button("Record your first", action: camera).buttonStyle(Big()).padding(16) } }
+            .safeAreaInset(edge: .bottom) { Button(items.isEmpty ? "Record your first" : "Record another", action: camera).buttonStyle(Big()).padding(16) }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Recording.self) { r in Detail(rec: r, gone: { items = Recording.all() }) }
         }
@@ -137,7 +137,7 @@ struct Empty: View {
             }.buttonStyle(Shutter())
             VStack(alignment: .leading, spacing: 8) {
                 Text("Walk around it.\nKeep the place.").font(.system(size: 34, weight: .bold)).tracking(-0.8)
-                Text("Video, real distances and your exact path, ready for CGI.").foregroundStyle(Color.dim)
+                Text("Your video, with every distance measured. Drop 3D objects into it, or take it into Blender.").foregroundStyle(Color.dim)
             }.padding(20)
         }.foregroundStyle(Color.chalk)
     }
@@ -184,7 +184,7 @@ struct Detail: View {
         .background(Color.paper).foregroundStyle(Color.chalk).toolbar(.hidden, for: .navigationBar)
         .onAppear(perform: load)
         .fullScreenCover(isPresented: $placing) { Place(rec: rec) }
-        .sheet(isPresented: $sending) { Export(rec: rec).presentationDetents([.medium, .large]).presentationBackground(Color.paper).presentationCornerRadius(28) }
+        .sheet(isPresented: $sending) { Export(rec: rec).presentationDetents([.height(400)]).presentationBackground(Color.paper).presentationCornerRadius(28) }
         .confirmationDialog("Delete this scan and its video? This can’t be undone.", isPresented: $sure, titleVisibility: .visible) { Button("Delete", role: .destructive) { rec.delete(); gone(); dismiss() } }
     }
     private func load() {

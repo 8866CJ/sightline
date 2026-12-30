@@ -24,7 +24,7 @@ button:active,a.side:active{opacity:.7}
 #cam{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;position:relative;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) max(10px,env(safe-area-inset-bottom)) env(safe-area-inset-left)}
 .top{display:flex;padding:0 6px;height:46px}.gap{flex:1}
-.stagebox{container-type:size;display:grid;place-items:center;min-height:0}
+.stagebox{container-type:size;position:relative;display:grid;place-items:center;min-height:0}
 #stage{position:relative;width:min(100cqw,100cqh*var(--a));aspect-ratio:var(--a);overflow:hidden;background:#000;touch-action:none;border-radius:4px;contain:strict}
 #v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .2s}
 #stage.wait #v{opacity:0}
@@ -58,7 +58,8 @@ button:active,a.side:active{opacity:.7}
 @keyframes sweep{from{transform:translateX(-30%)}to{transform:translateX(75%)}}
 #reticle{position:absolute;width:64px;height:64px;margin:-32px;border:2px solid var(--bright);border-radius:50%;opacity:0;pointer-events:none;box-shadow:0 0 0 1.5px #0007}
 
-#chip{position:absolute;top:10px;left:50%;transform:translateX(-50%);max-width:calc(100% - 20px);width:max-content;display:flex;align-items:center;gap:8px;
+/* Guidance sits in the black above the picture when there is room, so it never covers a face. */
+#chip{position:absolute;z-index:2;top:max(10px,50cqh - min(100cqh,100cqw/var(--a))/2 - 48px);left:50%;transform:translateX(-50%);max-width:calc(min(100cqw,100cqh*var(--a)) - 24px);width:max-content;display:flex;align-items:center;gap:8px;
   background:#0b0c0be0;border-radius:12px;padding:8px 14px 8px 10px;font-weight:600;font-size:1rem;line-height:1.2;pointer-events:none}
 #chip.lit{background:var(--bright);color:var(--ink)}
 #tray{position:absolute;top:0;left:0;right:0;background:#0b0c0bee;padding:6px 8px;display:flex;gap:6px;justify-content:center;align-items:center;animation:drop .16s var(--out);z-index:3;cursor:default}
@@ -108,7 +109,7 @@ input[type=range]{height:44px;accent-color:var(--bright)}
 .list{margin-top:8px;padding-bottom:6px;scroll-snap-type:x proximity}
 .list button{width:88px;flex:none;scroll-snap-align:center;font-size:.75rem;line-height:1.2;color:var(--dim);display:grid;gap:4px;align-content:start}
 .list .pic{height:104px;border-radius:12px;background:var(--raise);display:grid;place-items:center;color:var(--chalk);padding:8px}
-.list .pic svg{width:100%;height:88px}
+.list .pic svg{width:100%;height:92px}.list .pic .b{fill:currentColor}.list .pic .l{fill:none;stroke:var(--raise);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .list .pic>svg:not([viewBox]){width:28px;height:28px}
 .list [aria-pressed=true]{color:var(--chalk)}.list [aria-pressed=true] .pic{box-shadow:inset 0 0 0 3px var(--bright);color:var(--bright)}
 
