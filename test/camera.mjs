@@ -83,7 +83,7 @@ try {
   await p.click('#frameX'); await mode('live');
 
   // A cancelled scan stays cancelled; a finished one can be stepped through and lights the shutter without flicker.
-  await p.evaluate(() => { window.T_scan = 300; }); await p.click('#find'); await p.click('#scanX'); await p.waitForTimeout(500); await mode('live');
+  await p.evaluate(() => { window.T_scan = 2000; }); await p.click('#find'); await p.click('#scanX'); await p.waitForTimeout(2200); await mode('live'); await p.evaluate(() => { window.T_scan = 300; });
   await p.click('#find'); await mode('frame'); assert.equal(await p.textContent('#why'), 'One'); await p.click('#frameNext'); assert.equal(await p.textContent('#why'), 'Two');
   await p.waitForTimeout(300); assert.match(await p.textContent('#chip'), /Move right/);
   await p.evaluate(() => { window.T_box = { x: 0, y: 0, w: 1, h: 1 }; }); await p.waitForSelector('#shutter.lit');

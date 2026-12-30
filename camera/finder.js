@@ -319,6 +319,8 @@ function pickSubject({ objects, faces }, a) {
     const face = bigFaces.length ? union(bigFaces) : null;
     const heads = face ? face.y - 0.45 * Math.max(...bigFaces.map(f => f.h)) : box.y;
     return {
+      // An animal's face frames like a portrait, but its ears reach well past what the face detector marks.
+      animal: !main.length && objects.find(o => o.name !== 'person' && FACED.has(o.name) && inside(face, o) > 0.5),
       kind: 'person', box, face, body, faces: bigFaces, count: Math.max(main.length, bigFaces.length),
       anchor: bigFaces.length
         ? { x: bigFaces.reduce((s, f) => s + f.eyes.x, 0) / bigFaces.length, y: bigFaces.reduce((s, f) => s + f.eyes.y, 0) / bigFaces.length }
@@ -385,14 +387,18 @@ export function rules(c, a, subject, found) {
       t.headroom = subject.top < 0.01 && c.y < 0.01 ? 0          // already cut by the camera: nothing to decide
         : head < -0.01 ? -1.5 : head < 0.025 ? -0.5 : head <= 0.16 ? 0.8 : Math.max(-0.6, 0.8 - (head - 0.16) * 5);
       for (const f of subject.faces) if (inside(f, c) < 0.98) t.cut = (t.cut || 0) - 2;
-      const sides = (Math.min(box.x + box.w, c.x + c.w) - Math.max(box.x, c.x)) / box.w;
-      if (sides < 0.96) t.sides = -2.5 * (1 - sides);
+      const whole = subject.animal || box, sides = (Math.min(whole.x + whole.w, c.x + c.w) - Math.max(whole.x, c.x)) / whole.w;
+      if (sides < 0.96) t.sides = -(subject.animal ? 5 : 2.5) * (1 - sides);
       const p = subject.body;
       if (subject.standing && p.y + p.h < 0.985) {              // feet visible, so we know where the joints are
         const cut = (c.y + c.h - p.y) / p.h;
         t.joints = cut >= 1.04 ? 0.9 : cut > 0.84 ? -1.4 : cut > 0.67 && cut < 0.8 ? -0.9 : cut > 0.44 && cut < 0.54 ? -0.5 : cut < 0.2 ? -0.6 : 0.2;
       }
-    } else if (kept < 0.97) t.cut = -3 * (1 - kept);
+    } else {
+      if (kept < 0.97) t.cut = -3 * (1 - kept);
+      const sides = (Math.min(box.x + box.w, c.x + c.w) - Math.max(box.x, c.x)) / box.w;
+      if (FACED.has(subject.name) && sides < 0.98) t.sides = -0.4 - 5 * (1 - sides);        // an animal loses an ear or its tail
+    }
     // How much of the frame the subject fills (linear, not area).
     const want = kind === 'person' ? (subject.standing ? 0.82 : 0.85) : 0.62;
     t.fill = 0.9 * bell(Math.log(Math.max(fill, 0.02) / want), 0.55);

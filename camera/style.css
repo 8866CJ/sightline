@@ -39,7 +39,7 @@ button:active,a.side:active{opacity:.7}
 #frame [data-c=ne]{right:-2px;top:-2px}#frame [data-c=ne]::before{right:0;top:0;border-width:4px 4px 0 0}
 #frame [data-c=sw]{left:-2px;bottom:-2px}#frame [data-c=sw]::before{left:0;bottom:0;border-width:0 0 4px 4px}
 #frame [data-c=se]{right:-2px;bottom:-2px}#frame [data-c=se]::before{right:0;bottom:0;border-width:0 4px 4px 0}
-#frame.lit{border:4px solid var(--bright)}
+#frame.lit{border:4px solid var(--bright);left:8px!important;top:8px!important;width:calc(100% - 16px)!important;height:calc(100% - 16px)!important;box-shadow:0 0 0 1.5px #0008;transition:left .2s var(--out),top .2s var(--out),width .2s var(--out),height .2s var(--out)}
 #frame.lost{opacity:.4}
 #frame:focus-visible{outline:3px dashed #fff;outline-offset:-10px}
 

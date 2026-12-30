@@ -32,7 +32,7 @@ import SwiftUI
     float k = clamp(t * 1.6 - 0.6 * clamp(z / reach, 0.0, 1.0), 0.0, 1.0);
     k = k * k * (3.0 - 2.0 * k);
     if (seen) { _geometry.position.xyz = cam + p * mix(sheet / z, 1.0, k); }
-    else { _geometry.color.rgb = _geometry.color.rgb * k; }
+    else { _geometry.color.rgb = mix(float3(0.0033, 0.0037, 0.0033), _geometry.color.rgb, k * k); }
     """
 
     init(_ r: Recording) {
@@ -73,7 +73,7 @@ import SwiftUI
         // Start exactly where the video camera stood, with its own field of view: all you see is the photo.
         eye.simdTransform = up.m; eye.camera!.projectionDirection = .horizontal; eye.camera!.fieldOfView = CGFloat(2 * atan(Float(up.w) / 2 / up.fx) * 180 / .pi)
         let mid = cloud.middle, away = simd_distance(mid, first.position), stand = SCNNode()
-        stand.simdPosition = first.position + back * max(0.3, away * 0.2) + V3(up.m.columns.0.x, 0, up.m.columns.0.z) * away * 0.18 + V3(0, away * 0.16, 0)        // off to the side enough to feel the depth, not so far that you look behind things nobody filmed
+        stand.simdPosition = first.position + back * max(0.3, away * 0.2) + V3(up.m.columns.0.x, 0, up.m.columns.0.z) * away * 0.16 + V3(0, away * 0.09, 0)        // off to the side enough to feel the depth, not so far that you look behind things nobody filmed
         stand.simdLook(at: simd_mix(first.position, mid, V3(repeating: 0.62)), up: V3(0, 1, 0), localFront: V3(0, 0, -1))
         var stop: Float = 1
         #if DEBUG

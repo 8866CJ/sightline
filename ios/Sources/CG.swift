@@ -61,6 +61,11 @@ final class Compositor {
             m.lightingModel = .shadowOnly; floor.materials = [m]
             let f = SCNNode(geometry: floor); f.eulerAngles.x = -.pi / 2; f.position.y = 0.001; f.castsShadow = false; f.renderingOrder = -5
             holder.addChildNode(f); stage.addChildNode(holder)
+            // Where something touches the floor no light gets in at all. Without this dark spot it looks as if it hovers.
+            let wide = CGFloat(max(hi.x - lo.x, hi.z - lo.z) * k) * (p.kind == "ball" ? 0.75 : 1.25), spot = SCNPlane(width: wide, height: wide), s = SCNMaterial()
+            s.lightingModel = .constant; s.diffuse.contents = Self.contact; s.transparency = CGFloat(min(1, look.shadow * 1.3)); s.writesToDepthBuffer = false; spot.materials = [s]
+            let c = SCNNode(geometry: spot); c.eulerAngles.x = -.pi / 2; c.position.y = 0.003; c.castsShadow = false; c.renderingOrder = -4
+            holder.addChildNode(c)
         }
     }
 
@@ -91,6 +96,11 @@ final class Compositor {
         let r = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil); r.scene = s; r.pointOfView = e; r.autoenablesDefaultLighting = true
         _ = r.snapshot(atTime: 0, with: CGSize(width: 8, height: 8), antialiasingMode: .none)      // the light is only ready on the second drawing
         return r.snapshot(atTime: 0, with: CGSize(width: 200, height: 200), antialiasingMode: .multisampling4X).cgImage
+    }
+
+    private static let contact: UIImage = UIGraphicsImageRenderer(size: CGSize(width: 128, height: 128)).image { g in
+        let fade = CGGradient(colorsSpace: nil, colors: [UIColor(white: 0, alpha: 0.85).cgColor, UIColor(white: 0, alpha: 0.45).cgColor, UIColor(white: 0, alpha: 0).cgColor] as CFArray, locations: [0, 0.45, 1])!
+        g.cgContext.drawRadialGradient(fade, startCenter: CGPoint(x: 64, y: 64), startRadius: 0, endCenter: CGPoint(x: 64, y: 64), endRadius: 64, options: [])
     }
 
     /// The seen surface as an invisible sheet that hides what is behind it, moved back a little so noise doesn't nibble at objects.

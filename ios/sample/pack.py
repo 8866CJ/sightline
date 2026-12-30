@@ -31,4 +31,5 @@ g = json.loads((mesh / 'mesh.json').read_text()); v = np.array(g['v'], '<f4'); t
 ply = f"ply\nformat binary_little_endian 1.0\nelement vertex {len(v)}\nproperty float x\nproperty float y\nproperty float z\nelement face {len(t)}\nproperty list uchar int vertex_indices\nend_header\n".encode() + v.tobytes() + b''.join(b'\x03' + r.tobytes() for r in t)
 (out / 'mesh.ply').write_bytes(ply)
 (out / 'info.json').write_text(json.dumps({'created': 0, 'name': 'Sample room', 'front': False, 'w': H, 'h': W, 'turns': 1, 'fps': FPS, 'frames': len(pics), 'audio': False}))
+(out / 'cg.json').write_text(json.dumps({'props': [], 'sun': -112, 'shadow': 0.6}))         # the room's window is behind the camera on the left
 print({p.name: p.stat().st_size for p in out.iterdir()})

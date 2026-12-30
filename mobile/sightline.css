@@ -67,3 +67,8 @@ body:not(#a):not(#b).sk2.mobile-fx #fx-sheet-strip .edited::after{border-radius:
 body:not(#a):not(#b).sk2.mobile-fx :is(.look-cell,.fs-thumb,.fs-thumb :is(img,canvas),.look-cell :is(img,canvas)){border-radius:10px!important}
 body.sk2.mobile-fx #ff-adjust>.btn-row:first-child{padding-right:60px}
 @media(max-width:359px){body.sk2.mobile-fx #fx-actionbar .sl-camera,body.sk2.mobile-fx #fx-actionbar .vtog button:first-child{padding:0 10px!important;font-size:14px!important}body.sk2.mobile-fx #fx-actionbar{padding:4px 2px}body.sk2.mobile-fx #fx-actionbar .fx-act{min-width:40px!important;padding-left:0!important;padding-right:0!important}}
+body.sk2.mobile-fx #fx-sheet-strip{mask-image:linear-gradient(90deg,transparent,#000 18px calc(100% - 28px),transparent)}
+body.sk2.mobile-fx .fx-panel .fx-ctrl{padding-bottom:28px}
+body.sk2.mobile-fx .look-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+body.sk2.mobile-fx .fx-ctrl:has(#ff-borders:not([hidden])) .fx-ctrl-title{justify-content:space-between}
+body.sk2.mobile-fx .fx-ctrl-title:has(#tg-borders)::before{content:"Border";font:600 16px var(--sans);color:#f2f1ea;margin-right:auto}
