@@ -12,8 +12,8 @@ cam = next(o for o in bpy.data.objects if o.type == 'CAMERA'); mesh = next(o for
 worst = n = 0
 for f in track['frames'][::7]:
     s.frame_set(f['frame']); m = f['camera_to_world']
-    for v in mesh.data.vertices[::997]:
-        p = v.co; q = [p[i] - m[i][3] for i in range(3)]                        # scene file coordinates: metres, y up
+    for i in range(0, len(mesh.data.vertices), 997):
+        p = mesh.data.vertices[i].co; q = [p[a] - m[a][3] for a in range(3)]                        # scene file coordinates: metres, y up
         x, y, z = (sum(m[r][c] * q[r] for r in range(3)) for c in range(3))
         if z > -0.1: continue
         u, w = f['cx'] + f['fx'] * x / -z, f['cy'] - f['fy'] * y / -z

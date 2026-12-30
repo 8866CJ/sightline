@@ -15,6 +15,8 @@ Adobe camera profiles and desktop-only models are not included here. The parts b
 | **fflate** (`vendor/fflate`) | Zip files | MIT (`LICENSE`) |
 | **coi-serviceworker** | Offline use and page isolation | MIT |
 | **Noto Kufi Arabic** (`vendor/fonts/noto-kufi-arabic`) | Typeface | OFL-1.1 |
+| **First-screen photograph** (`assets/photos/welcome.jpg`), by Rosan Harmens on Unsplash, colour adjusted | Welcome picture | Unsplash License |
+| **Sample scan** (iPhone app): furniture and materials from [Poly Haven](https://polyhaven.com), staged and rendered for Sightline (`ios/sample/room.py`) | Something to try before you record | CC0 |
 | **Film frame scans** (`vendor/frames`) | Film borders | From Chromasmith; see the README there |
 
 ## Spektrafilm LUT presets (`vendor/luts/spektra_*.bin`)

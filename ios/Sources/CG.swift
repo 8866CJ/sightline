@@ -183,6 +183,12 @@ func surroundings(_ rec: Recording, W: Int = 512) throws -> (CGImage, Float) {
         }
         return true
     }
+    // Nobody filmed what was behind them. Film crews mirror the half they have, so shiny things still reflect a real-looking place.
+    let filmed = sum
+    for y in 0..<H { for x in 0..<W where filmed[y * W + x].w == 0 {
+        let q = filmed[y * W + (W / 2 - 1 - x + W * 2 + panoAhead(rec, W)) % W]
+        if q.w > 0 { sum[y * W + x] = q * 0.8 }
+    } }
     // Halve until nothing is empty, then fill the gaps back down.
     var levels = [(sum, W, H)]
     while levels.last!.1 > 2 {
@@ -210,6 +216,11 @@ func surroundings(_ rec: Recording, W: Int = 512) throws -> (CGImage, Float) {
     }
     guard let p = CGDataProvider(data: Data(px) as CFData), let img = CGImage(width: W, height: H, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: W * 4, space: Upright.shared.srgb, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue), provider: p, decode: nil, shouldInterpolate: true, intent: .defaultIntent) else { throw Trouble("Not enough memory to light the scene.") }
     return (img, simd_length(light) > 0.001 ? atan2(light.x, light.y) * 180 / .pi : 40)
+}
+/// Mirroring front to back swaps columns around the axis across the way the camera mostly looked.
+private func panoAhead(_ rec: Recording, _ W: Int) -> Int {
+    let look = rec.frames.indices.map { -V3(rec.shot($0).m.columns.2.x, 0, rec.shot($0).m.columns.2.z) }.reduce(V3.zero, +)
+    return Int((atan2(look.z, look.x) / (2 * .pi) * 2 * Float(W)).rounded())
 }
 /// Which way a point of a SceneKit panorama faces: its middle is -x. Measured with a mirror ball in the tests, since Apple doesn't document it.
 func panoDirection(_ u: Float, _ v: Float) -> V3 {

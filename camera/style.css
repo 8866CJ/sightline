@@ -129,7 +129,16 @@ input[type=range]{height:44px;accent-color:var(--bright)}
 #gate>*{width:100%;max-width:430px}#gate .words{grid-row:2}#gate .acts{grid-row:3}
 /* The drawing fills a plain box: sized directly in the grid, Safari lets it push over the words. */
 #gate .art{grid-area:1/1;position:relative;overflow:hidden;min-height:0;width:calc(100% + 40px);max-width:none;margin:0 -20px;mask-image:linear-gradient(#000 72%,transparent)}
-.art svg{position:absolute;inset:0;width:100%;height:100%}
+/* A real photograph, and on it the crop the shot finder really picks for it. The frame drifts in, settles, and closes: the whole app in one move. */
+.pic{position:absolute;top:50%;left:50%;translate:-50% -50%;min-width:100%;min-height:100%;aspect-ratio:5/7}
+.pic img{display:block;width:100%;height:100%;object-fit:cover}
+.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b0c0b99,transparent 16%)}
+.fr{position:absolute;z-index:1;left:7.5%;top:10.8%;width:85%;height:74%;border:1.5px solid #ffe3a1;border-radius:3px;border-color:transparent;animation:seek 1.7s .35s cubic-bezier(.65,0,.35,1) both,close .5s 2.05s var(--out) both}
+.fr i{position:absolute;width:38px;height:38px;border:0 solid var(--bright);filter:drop-shadow(0 0 2px #0008)}
+.fr i:nth-child(1){left:-3px;top:-3px;border-width:4px 0 0 4px}.fr i:nth-child(2){right:-3px;top:-3px;border-width:4px 4px 0 0}.fr i:nth-child(3){right:-3px;bottom:-3px;border-width:0 4px 4px 0}.fr i:nth-child(4){left:-3px;bottom:-3px;border-width:0 0 4px 4px}
+#gate .art{container-type:size}@container (min-aspect-ratio:1/1){.fr{top:29%;height:40%}.pic::after{background:none}}
+@keyframes seek{0%{transform:translate(17%,-9%) scale(.62);opacity:0}18%{opacity:1}55%{transform:translate(-5%,5%) scale(.9)}100%{transform:none}}
+@keyframes close{to{border-color:#ffe3a1b0}}
 .words h1{font-size:2.25rem;line-height:1.04;font-weight:700;letter-spacing:-.028em;text-wrap:balance}.words p{margin-top:10px;color:var(--dim);line-height:1.45}
 .words ol{padding-left:1.3em;margin-top:10px;display:grid;gap:6px}
 .acts{display:grid;gap:6px}.quiet{min-height:48px;color:var(--chalk);font-weight:550}

@@ -20,7 +20,7 @@ C.device = 'CPU'; C.use_denoising = True; C.denoiser = 'OPENIMAGEDENOISE'; C.use
 C.max_bounces = 8; C.diffuse_bounces = 5; C.caustics_reflective = C.caustics_refractive = False; C.sample_clamp_indirect = 6
 S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'
 
-def material(name, color=None, rough=0.6, metal=0.0, tex=None, scale=1.0, tint=None):
+def material(name, color=None, rough=0.6, metal=0.0, tex=None, scale=1.0, tint=None, bump=0.6):
     m = bpy.data.materials.new(name); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links; b = n['Principled BSDF']
     b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
     if color: b.inputs['Base Color'].default_value = (*color, 1)
@@ -30,12 +30,12 @@ def material(name, color=None, rough=0.6, metal=0.0, tex=None, scale=1.0, tint=N
             i = n.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(str(get(f[key]['2k']['jpg']['url'], CACHE / tex / f'{key}.jpg').resolve())); i.projection = 'BOX'; i.projection_blend = 0.2
             if data: i.image.colorspace_settings.name = 'Non-Color'
             l.new(mp.outputs[0], i.inputs[0]); return i
-        d = img('Diffuse', False); src = d.outputs[0]
-        if tint:
+        src = None if color else img('Diffuse', False).outputs[0]      # a plain colour keeps only the texture's relief
+        if tint and src:
             x = n.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = tint[3] if len(tint) > 3 else 'MULTIPLY'; x.inputs['Factor'].default_value = 1; l.new(src, x.inputs['A']); x.inputs['B'].default_value = (*tint[:3], 1); src = x.outputs['Result']
-        l.new(src, b.inputs['Base Color'])
+        if src: l.new(src, b.inputs['Base Color'])
         if 'Rough' in f: l.new(img('Rough', True).outputs[0], b.inputs['Roughness'])
-        if 'nor_gl' in f: q = n.new('ShaderNodeNormalMap'); q.inputs['Strength'].default_value = 0.6; l.new(img('nor_gl', True).outputs[0], q.inputs['Color']); l.new(q.outputs[0], b.inputs['Normal'])
+        if 'nor_gl' in f: q = n.new('ShaderNodeNormalMap'); q.inputs['Strength'].default_value = bump; l.new(img('nor_gl', True).outputs[0], q.inputs['Color']); l.new(q.outputs[0], b.inputs['Normal'])
     return m
 def box(name, lo, hi, mat, bevel=0.0):
     bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object; o.name = name
@@ -56,8 +56,8 @@ def model(a, at, turn=0.0, size=1.0, face=None):
     bpy.context.view_layer.update(); print(a, 'size', [round(v, 2) for v in (hi - lo) * size]); return (hi - lo) * size
 
 def room():
-    plaster = material('plaster', tex='white_plaster_02', scale=0.45, tint=(0.80, 0.77, 0.70)); wood = material('floor', tex='herringbone_parquet', scale=0.5, tint=(0.92, 0.80, 0.68)); trim = material('trim', (0.74, 0.72, 0.67), 0.45)
-    rug = material('rug', tex='rough_linen', scale=1.6, tint=(0.20, 0.31, 0.29)); fringe = material('rug edge', tex='rough_linen', scale=1.6, tint=(0.82, 0.74, 0.60))
+    plaster = material('plaster', (0.70, 0.62, 0.51), tex='white_plaster_02', scale=0.45, bump=0.35); wood = material('floor', tex='herringbone_parquet', scale=0.5, tint=(0.92, 0.80, 0.68)); trim = material('trim', (0.74, 0.72, 0.67), 0.45)
+    rug = material('rug', (0.66, 0.58, 0.47), tex='hessian_230', scale=4.5, bump=1.6); fringe = material('rug edge', (0.10, 0.13, 0.12), tex='hessian_230', scale=4.5, bump=1.6)
     x0, x1, y0, y1, h = -2.3, 2.5, -2.7, 2.1, 2.7
     box('floor', (x0, y0, -0.1), (x1, y1, 0), wood); box('ceiling', (x0, y0, h), (x1, y1, h + 0.1), trim)
     box('back', (x0, y1, 0), (x1, y1 + 0.15, h), plaster); box('right', (x1, y0, 0), (x1 + 0.15, y1, h), plaster); box('front', (x0, y0 - 0.15, 0), (x1, y0, h), plaster)
@@ -72,19 +72,24 @@ def room():
     model('mid_century_lounge_chair', (0.95, 0.98, 0.014), -28); t1 = model('side_table_01', (0.02, 1.42, 0), 4)
     model('potted_plant_01', (1.98, 1.55, 0), 40, 1.12)
     model('ceramic_vase_01', (-0.13, 1.47, t1.z), 20, 0.85); model('Camera_01', (0.14, 1.36, t1.z), 28, 1.0)
-    model('hanging_picture_frame_02', (0.28, y1 - 0.02, 1.38), 0, 1.15)
+    fr = model('hanging_picture_frame_02', (0.28, y1 - 0.02, 1.38), 0, 1.15)
+    # The first screen's photograph hangs in the frame.
+    pm = bpy.data.materials.new('print'); pm.use_nodes = True; n = pm.node_tree.nodes; i = n.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(str(pathlib.Path('assets/photos/welcome.jpg').resolve())); pm.node_tree.links.new(i.outputs[0], n['Principled BSDF'].inputs['Base Color']); n['Principled BSDF'].inputs['Roughness'].default_value = 0.5
+    pw, ph, z = fr.x * 0.80, fr.z * 0.72, 1.38 + fr.z / 2; me = bpy.data.meshes.new('print'); me.from_pydata([(0.28 + a * pw / 2, y1 - 0.02 - fr.y * 0.52, z + b * ph / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new(); v = 0.5 * ph / pw / 1.4
+    for k, c in enumerate(((0, 0.47 - v), (1, 0.47 - v), (1, 0.47 + v), (0, 0.47 + v))): uv.data[k].uv = c
+    me.materials.append(pm); S.collection.objects.link(bpy.data.objects.new('print', me))
     model('Ottoman_01', (-1.32, 1.42, 0), 12, 0.82)
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); S.collection.objects.link(sun); sun.data.energy = 7.5; sun.data.angle = math.radians(0.9); sun.data.color = (1.0, 0.86, 0.68)
     sun.rotation_euler = Vector((0.80, 0.33, -0.50)).to_track_quat('-Z', 'Y').to_euler()
     sky = bpy.data.objects.new('sky', bpy.data.lights.new('sky', 'AREA')); S.collection.objects.link(sky); sky.data.shape = 'RECTANGLE'; sky.data.size = b - a; sky.data.size_y = t - s; sky.data.energy = 95; sky.data.color = (0.78, 0.88, 1.0)
     sky.location = (x0 - 0.3, (a + b) / 2, (s + t) / 2); sky.rotation_euler = Vector((1, 0, 0)).to_track_quat('-Z', 'Z').to_euler(); sky.visible_camera = False
     w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.80, 0.90, 1.0, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 2.2
-    S.view_settings.exposure = 0.55
+    S.view_settings.exposure = 0.85
 
 def walk(n):
     """Somebody strolling round the chair: a slow arc, a step's bob, and a hand that is never quite still."""
     k = n / (N - 1); e = k * k * (3 - 2 * k); j = lambda s, f: noise.noise(Vector((n * f, s, 0.37)))
-    p = Vector((-1.25 + 2.35 * e, -1.75 + 0.55 * math.sin(e * math.pi), 1.48 - 0.16 * e)) + Vector((j(1, .035) * .05, j(2, .035) * .04, j(3, .05) * .035 + 0.012 * math.sin(n * 0.36)))
+    p = Vector((-1.25 + 2.35 * e, -2.05 + 0.55 * math.sin(e * math.pi), 1.48 - 0.16 * e)) + Vector((j(1, .035) * .05, j(2, .035) * .04, j(3, .05) * .035 + 0.012 * math.sin(n * 0.36)))
     look = Vector((0.42 + 0.22 * e, 1.15, 0.80 - 0.05 * e)) + Vector((j(4, .04) * .10, 0, j(5, .04) * .08)); q = (look - p).to_track_quat('-Z', 'Y')
     return Matrix.Translation(p) @ q.to_matrix().to_4x4() @ Matrix.Rotation(j(6, .03) * 0.03, 4, 'Z')
 def camera():
@@ -125,14 +130,16 @@ if MODE == 'icon':
                 o = bpy.data.objects.new('c', cu); S.collection.objects.link(o); cu.materials.append(mat)
                 for e in (pts[0], pts[-1]):
                     bpy.ops.mesh.primitive_uv_sphere_add(radius=r, segments=48, ring_count=24, location=e); bpy.ops.object.shade_smooth(); bpy.context.object.data.materials.append(mat)
-    for i in range(5):
-        k = i / 4; m = material(f'f{i}', (1.0, 0.77 - 0.10 * k, 0.40 - 0.16 * k), 0.28, 0.0); b = m.node_tree.nodes['Principled BSDF']; b.inputs['Coat Weight'].default_value = 0.6
-        b.inputs['Emission Color'].default_value = (1.0, 0.70, 0.30, 1); b.inputs['Emission Strength'].default_value = 0.10 + 0.28 * k; frame(-i * 1.5, 1.0, 0.62, 0.088, m)
-    g = material('light', (1, 1, 1)); b = g.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (1, 0.86, 0.60, 1); b.inputs['Emission Strength'].default_value = 26
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.30, segments=64, ring_count=32, location=(0, 0, -8.6)); bpy.context.object.data.materials.append(g)
-    back = material('back', (0.012, 0.016, 0.015), 0.42); bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -10.5)); bpy.context.object.data.materials.append(back)
-    for at, size, power, col in [((-3.5, 4.5, 4.5), 3.5, 520, (1, 0.95, 0.88)), ((4.5, -1.5, 3), 2.5, 120, (0.62, 0.80, 1.0))]:
+    for i in range(4):
+        k = i / 3; m = material(f'f{i}', (1.0, 0.70 - 0.16 * k, 0.30 - 0.16 * k), 0.24, 0.35); b = m.node_tree.nodes['Principled BSDF']; b.inputs['Coat Weight'].default_value = 0.8
+        b.inputs['Emission Color'].default_value = (1.0, 0.56, 0.16, 1); b.inputs['Emission Strength'].default_value = 0.22 + 0.40 * k; frame(-i * 1.9, 1.0, 0.52, 0.066, m)
+    g = material('light', (1, 1, 1)); b = g.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (1, 0.80, 0.48, 1); b.inputs['Emission Strength'].default_value = 60
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.17, segments=64, ring_count=32, location=(0, 0, -7.6)); bpy.context.object.data.materials.append(g)
+    back = material('back', (0.020, 0.030, 0.028), 0.5); bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, -9.2)); bpy.context.object.data.materials.append(back)
+    for at, size, power, col in [((-3.0, 4.5, 4.0), 3.0, 620, (1, 0.94, 0.84)), ((4.5, -2.0, 3.5), 2.5, 160, (0.55, 0.80, 1.0))]:
         l = bpy.data.objects.new('l', bpy.data.lights.new('l', 'AREA')); S.collection.objects.link(l); l.data.size = size; l.data.energy = power; l.data.color = col; l.location = at; l.rotation_euler = (Vector((0, 0, -1)) - Vector(at)).to_track_quat('-Z', 'Y').to_euler()
-    w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.010, 0.016, 0.015, 1)
-    c = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); S.collection.objects.link(c); S.camera = c; c.location = (0.62, 0.50, 4.15); c.data.lens = 47; c.rotation_euler = (Vector((0.02, 0.02, -1.4)) - c.location).to_track_quat('-Z', 'Y').to_euler()
+    w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.012, 0.018, 0.017, 1)
+    c = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); S.collection.objects.link(c); S.camera = c; at, to = Vector((0.52, 0.40, 4.3)), Vector((0.03, 0.02, -0.9)); c.data.lens = 50
+    zz = (at - to).normalized(); xx = Vector((0, 1, 0)).cross(zz).normalized(); yy = zz.cross(xx); c.matrix_world = Matrix.Translation(at) @ Matrix((xx, yy, zz)).transposed().to_4x4()
+    S.use_nodes = True; T = S.node_tree; T.nodes.clear(); rl = T.nodes.new('CompositorNodeRLayers'); gl = T.nodes.new('CompositorNodeGlare'); gl.glare_type = 'FOG_GLOW'; gl.quality = 'HIGH'; gl.threshold = 1.2; gl.size = 8; co = T.nodes.new('CompositorNodeComposite'); T.links.new(rl.outputs[0], gl.inputs[0]); T.links.new(gl.outputs[0], co.inputs[0])
     S.render.filepath = str((OUT / 'icon.png').resolve()); bpy.ops.render.render(write_still=True)
