@@ -1,6 +1,6 @@
-"""The sample scan and the app icon, ray traced in Blender (run by .github/workflows/sample.yml, never by the app).
-Models and materials: Poly Haven, CC0. The room, light, camera walk and icon are Sightline's own.
-  python room.py still <out> | frames <out> <first> <last> | mesh <out> | icon <out>"""
+"""The sample scan, ray traced in Blender (run by .github/workflows/sample.yml, never by the app).
+Models and materials: Poly Haven, CC0. The room, light and camera walk are Sightline's own.
+  python room.py still <out> | frames <out> <first> <last> | mesh <out>"""
 import bpy, json, math, os, pathlib, sys, urllib.request
 from mathutils import Matrix, Vector, noise
 
@@ -102,11 +102,19 @@ if MODE == 'still':
     S.render.resolution_percentage = 60; C.samples = 96
     for n in (0, 60, 119): cam.matrix_world = walk(n); S.render.filepath = str((OUT / f'still-{n:03}.png').resolve()); bpy.ops.render.render(write_still=True)
 if MODE == 'frames':
-    C.samples = 144; S.view_layers[0].use_pass_z = True; S.use_nodes = True; T = S.node_tree; T.nodes.clear()
-    rl = T.nodes.new('CompositorNodeRLayers'); co = T.nodes.new('CompositorNodeComposite'); T.links.new(rl.outputs['Image'], co.inputs[0])
-    fo = T.nodes.new('CompositorNodeOutputFile'); fo.base_path = str(OUT.resolve()); fo.format.file_format = 'OPEN_EXR'; fo.format.color_depth = '32'; fo.file_slots[0].path = 'z-'; T.links.new(rl.outputs['Depth'], fo.inputs[0])
+    C.samples = 144
     for n in range(int(sys.argv[3]), min(N, int(sys.argv[4]))): S.frame_set(n); cam.matrix_world = walk(n); S.render.filepath = str((OUT / f'c-{n:04}.png').resolve()); bpy.ops.render.render(write_still=True)
 if MODE == 'mesh':
+    # What the depth sensor would have read, one ray per reading: distance along the lens axis, 0 where nothing is hit.
+    import numpy as np
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); Z = np.zeros((N, 256, 192), '<f4')
+    for n in range(N):
+        m = walk(n); at, turn = m.translation, m.to_3x3()
+        for y in range(256):
+            for x in range(192):
+                way = Vector((((x + .5) / 192 - .5) * W / F, (.5 - (y + .5) / 256) * H / F, -1)); hit, where, *_ = S.ray_cast(dg, at, turn @ way)
+                if hit: Z[n, y, x] = (where - at).length / way.length
+    np.save(OUT / 'z.npy', Z); print('depth', Z.min(), np.median(Z), Z.max())
     # Like ARKit's own mesh: one skin over everything, a few centimetres coarse.
     ms = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.split('.')[0] not in ('ceiling', 'front', 'bar', 'sill')]
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in ms]; bpy.context.view_layer.objects.active = ms[0]; bpy.ops.object.convert(target='MESH'); bpy.ops.object.join(); o = bpy.context.object
@@ -118,28 +126,3 @@ if MODE == 'mesh':
     json.dump({'v': [[round(p.x, 4), round(p.z, 4), round(-p.y, 4)] for p in V], 'f': T}, open(OUT / 'mesh.json', 'w'))
     flip = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))        # Blender's z-up to the phone's y-up
     json.dump([[list(r) for r in flip @ walk(n)] for n in range(N)], open(OUT / 'path.json', 'w')); print('mesh', len(V), len(T))
-if MODE == 'icon':
-    # A line of viewfinder frames running straight to one point of light: a sightline.
-    S.render.resolution_x = S.render.resolution_y = 1024; C.samples = 256; S.view_settings.exposure = 0; S.view_settings.view_transform = 'Khronos PBR Neutral'; S.view_settings.look = 'None'
-    def frame(z, half, arm, r, mat):
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                cu = bpy.data.curves.new('c', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 10; cu.use_fill_caps = True; sp = cu.splines.new('POLY'); c = half * 0.30; pts = []
-                pts.append((sx * (half - arm), sy * half, z)); pts += [(sx * (half - c + c * math.cos(a)), sy * (half - c + c * math.sin(a)), z) for a in [math.pi / 2 * (1 - i / 24) for i in range(25)]]; pts.append((sx * half, sy * (half - arm), z))
-                sp.points.add(len(pts) - 1); [setattr(p, 'co', (*q, 1)) for p, q in zip(sp.points, pts)]
-                o = bpy.data.objects.new('c', cu); S.collection.objects.link(o); cu.materials.append(mat)
-                for e in (pts[0], pts[-1]):
-                    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, segments=48, ring_count=24, location=e); bpy.ops.object.shade_smooth(); bpy.context.object.data.materials.append(mat)
-    for i, (z, r) in enumerate([(0, 0.088), (-2.5, 0.088), (-6.6, 0.088)]):
-        k = i / 2; m = material(f'f{i}', (1.0, 0.60 - 0.18 * k, 0.17 - 0.09 * k), 0.26, 0.55); b = m.node_tree.nodes['Principled BSDF']; b.inputs['Coat Weight'].default_value = 0.7
-        b.inputs['Emission Color'].default_value = (1.0, 0.52, 0.13, 1); b.inputs['Emission Strength'].default_value = 0.30 + 0.35 * k; frame(z, 1.0, 0.60, r, m)
-    g = material('light', (1, 1, 1)); b = g.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (1, 0.80, 0.48, 1); b.inputs['Emission Strength'].default_value = 60
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.26, segments=64, ring_count=32, location=(0, 0, -9.5)); bpy.context.object.data.materials.append(g)
-    back = material('back', (0.020, 0.030, 0.028), 0.5); bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, -11.5)); bpy.context.object.data.materials.append(back)
-    for at, size, power, col in [((-3.0, 4.5, 4.0), 3.0, 620, (1, 0.94, 0.84)), ((4.5, -2.0, 3.5), 2.5, 160, (0.55, 0.80, 1.0))]:
-        l = bpy.data.objects.new('l', bpy.data.lights.new('l', 'AREA')); S.collection.objects.link(l); l.data.size = size; l.data.energy = power; l.data.color = col; l.location = at; l.rotation_euler = (Vector((0, 0, -1)) - Vector(at)).to_track_quat('-Z', 'Y').to_euler()
-    w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.012, 0.018, 0.017, 1)
-    c = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); S.collection.objects.link(c); S.camera = c; at, to = Vector((0.20, 0.16, 4.3)), Vector((0.0, 0.0, 0.0)); c.data.lens = 54
-    zz = (at - to).normalized(); xx = Vector((0, 1, 0)).cross(zz).normalized(); yy = zz.cross(xx); c.matrix_world = Matrix.Translation(at) @ Matrix((xx, yy, zz)).transposed().to_4x4()
-    S.use_nodes = True; T = S.node_tree; T.nodes.clear(); rl = T.nodes.new('CompositorNodeRLayers'); gl = T.nodes.new('CompositorNodeGlare'); gl.glare_type = 'FOG_GLOW'; gl.quality = 'HIGH'; gl.threshold = 1.2; gl.size = 8; co = T.nodes.new('CompositorNodeComposite'); T.links.new(rl.outputs[0], gl.inputs[0]); T.links.new(gl.outputs[0], co.inputs[0])
-    S.render.filepath = str((OUT / 'icon.png').resolve()); bpy.ops.render.render(write_still=True)
