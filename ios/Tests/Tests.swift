@@ -16,7 +16,10 @@ final class Tests: XCTestCase {
     func pixels(_ i: CGImage) -> [SIMD3<Float>] {
         var b = [UInt8](repeating: 0, count: i.width * i.height * 4)
         CGContext(data: &b, width: i.width, height: i.height, bitsPerComponent: 8, bytesPerRow: i.width * 4, space: Upright.shared.srgb, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!.draw(i, in: CGRect(x: 0, y: 0, width: i.width, height: i.height))
-        return (0..<(i.width * i.height)).map { SIMD3(Float(b[$0 * 4]), Float(b[$0 * 4 + 1]), Float(b[$0 * 4 + 2])) }
+        return (0..<(i.width * i.height)).map { (n: Int) -> SIMD3<Float> in
+            let r = Float(b[n * 4]), g = Float(b[n * 4 + 1]), l = Float(b[n * 4 + 2])
+            return SIMD3<Float>(r, g, l)
+        }
     }
 
     func testTurningKeepsPointsInPlace() {
@@ -38,12 +41,18 @@ final class Tests: XCTestCase {
         let c = try Mesh(ply: r.file("points.ply")), m = try Mesh(ply: r.file("scan.ply"))
         XCTAssertGreaterThan(c.v.count, 20_000)
         let off = c.v.map { p -> Float in
-            let q = simd_max(simd_max(Demo.boxLo - p, p - Demo.boxHi), .zero), inside = simd_reduce_min(simd_min(p - Demo.boxLo, Demo.boxHi - p))
-            return min(abs(p.y), abs(p.z - Demo.wall), abs(p.x - Demo.side), inside > 0 ? inside : simd_length(q))
+            let q: V3 = simd_max(simd_max(Demo.boxLo - p, p - Demo.boxHi), V3.zero)
+            let inside: Float = simd_reduce_min(simd_min(p - Demo.boxLo, Demo.boxHi - p))
+            let box: Float = inside > 0 ? inside : simd_length(q)
+            let walls: Float = min(abs(p.z - Demo.wall), abs(p.x - Demo.side))
+            return min(abs(p.y), walls, box)
         }.sorted()
         print("SCAN points \(c.v.count) mesh \(m.f.count / 3) median \(off[off.count / 2]) p99 \(off[off.count * 99 / 100]) took \(Date().timeIntervalSince(t))")
         XCTAssertLessThan(off[off.count * 99 / 100], 0.01)
-        let red = zip(m.v, m.c).filter { abs($0.0.z - Demo.boxHi.z) < 1e-4 && $0.0.y > 0.1 && $0.0.y < 0.7 && $0.0.x > -0.7 && $0.0.x < -0.3 }.map(\.1)
+        let red = m.v.indices.filter { (i: Int) -> Bool in
+            let p = m.v[i]
+            return abs(p.z - Demo.boxHi.z) < 1e-4 && (0.1...0.7).contains(p.y) && (-0.7 ... -0.3).contains(p.x)
+        }.map { m.c[$0] }
         let good = red.filter { $0.x > 150 && $0.y < 100 }.count
         XCTAssertGreaterThan(Double(good) / Double(red.count), 0.95, "the box front is painted red")
     }
@@ -71,12 +80,16 @@ final class Tests: XCTestCase {
         XCTAssertEqual(W, 480); XCTAssertEqual(H, 640)
         func changed(_ props: [Prop], _ name: String, shadow: Float = 0) throws -> [Int] {
             c.set(Look(props: props, shadow: shadow)); let i = try XCTUnwrap(c.render(n, over: photo)); try save(i, name)
-            return zip(plain, pixels(i)).enumerated().filter { simd_reduce_max(simd_abs($0.element.0 - $0.element.1)) > 14 }.map(\.offset)
+            let now = pixels(i)
+            return plain.indices.filter { (k: Int) -> Bool in simd_reduce_max(simd_abs(plain[k] - now[k])) > 14 }
         }
         XCTAssertLessThan(try changed([], "cg-0-none.png").count, 300, "an empty scene leaves the video alone")
         let at = V3(0.45, 0, -0.9), ball = Prop(kind: "ball", at: [at.x, at.y, at.z], size: 0.4)
         let px = try changed([ball], "cg-1-ball.png"), s = r.shot(n).turned(1), q = s.project(at + V3(0, 0.2, 0), s.m.inverse)!
-        let mx = Float(px.map { $0 % W }.reduce(0, +)) / Float(px.count), my = Float(px.map { $0 / W }.reduce(0, +)) / Float(px.count), radius = (Float(px.count) / .pi).squareRoot(), want = s.fx * 0.2 / q.z
+        let many = Float(px.count)
+        let mx: Float = Float(px.map { $0 % W }.reduce(0, +)) / many
+        let my: Float = Float(px.map { $0 / W }.reduce(0, +)) / many
+        let radius = (Float(px.count) / .pi).squareRoot(), want = s.fx * 0.2 / q.z
         print("BALL centre \(mx),\(my) want \(q.u),\(q.v); radius \(radius) want \(want)")
         XCTAssertEqual(mx, q.u, accuracy: 6); XCTAssertEqual(my, q.v, accuracy: 6); XCTAssertEqual(radius, want, accuracy: want * 0.08)
         let hid = try changed([Prop(kind: "ball", at: [-0.5, 0, -1.95], size: 0.3)], "cg-2-hidden.png").count
