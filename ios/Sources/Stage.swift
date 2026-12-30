@@ -46,7 +46,7 @@ import SwiftUI
         let s = r.shot(0), d = reach, l = -s.cx / s.fx * d, rt = (Float(s.w) - s.cx) / s.fx * d, t = s.cy / s.fy * d, b = -(Float(s.h) - s.cy) / s.fy * d
         let quad = [V3(l, t, -d), V3(rt, t, -d), V3(rt, b, -d), V3(l, b, -d)].map { SCNVector3($0) }
         let g = SCNGeometry(sources: [SCNGeometrySource(vertices: quad), SCNGeometrySource(textureCoordinates: [CGPoint(x: 0, y: 0), CGPoint(x: 1, y: 0), CGPoint(x: 1, y: 1), CGPoint(x: 0, y: 1)])], elements: [SCNGeometryElement(indices: [UInt16(0), 3, 1, 1, 3, 2], primitiveType: .triangles)])
-        let m = SCNMaterial(); m.lightingModel = .constant; m.isDoubleSided = true; g.materials = [m]; picture.geometry = g; frame.addChildNode(picture)
+        let m = SCNMaterial(); m.lightingModel = .constant; m.isDoubleSided = true; m.diffuse.contents = UIColor(Color.paper); g.materials = [m]; picture.geometry = g; frame.addChildNode(picture)
         let mid = V3((l + rt) / 2, (t + b) / 2, -d), q = [V3(l, t, -d), V3(rt, t, -d), V3(rt, b, -d), V3(l, b, -d)].map { mid + ($0 - mid) * 0.95 + V3(0, 0, d * 0.004) }, w = d * 0.0055
         for i in 0..<4 {
             for j in [(i + 1) % 4, (i + 3) % 4] { frame.addChildNode(Self.bar(q[i], q[i] + simd_normalize(q[j] - q[i]) * d * 0.11, w, .init(Color.bright))) }

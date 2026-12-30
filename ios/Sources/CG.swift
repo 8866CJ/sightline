@@ -179,7 +179,7 @@ func surroundings(_ rec: Recording, W: Int = 512) throws -> (CGImage, Float) {
         for i in dirs.indices {
             guard let q = s.project(o + dirs[i], inv), q.u >= 0, q.v >= 0, q.u < Float(s.w), q.v < Float(s.h) else { continue }
             let e = min(min(q.u, Float(s.w) - q.u) / Float(s.w), min(q.v, Float(s.h) - q.v) / Float(s.h)) + 0.01, k = Int(q.v) * row + Int(q.u) * 4
-            sum[i] += SIMD4(Float(b[k + 2]), Float(b[k + 1]), Float(b[k]), 1) * e
+            sum[i] += SIMD4(Float(b[k + 2]), Float(b[k + 1]), Float(b[k]), 1) * pow(e * 2, 8)        // nearly all from the view that looked most directly that way: an average over a walk is a blur
         }
         return true
     }
@@ -187,7 +187,7 @@ func surroundings(_ rec: Recording, W: Int = 512) throws -> (CGImage, Float) {
     let filmed = sum
     for y in 0..<H { for x in 0..<W where filmed[y * W + x].w == 0 {
         let q = filmed[y * W + (W / 2 - 1 - x + W * 2 + panoAhead(rec, W)) % W]
-        if q.w > 0 { sum[y * W + x] = q * 0.8 }
+        if q.w > 0 { sum[y * W + x] = SIMD4(q.x * 0.5, q.y * 0.5, q.z * 0.5, q.w) }        // darker, or chrome shows the wall it stands in front of and passes for glass
     } }
     // Halve until nothing is empty, then fill the gaps back down.
     var levels = [(sum, W, H)]

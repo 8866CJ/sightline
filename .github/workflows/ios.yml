@@ -40,7 +40,7 @@ jobs:
           mkdir -p /tmp/sightline-out; APP=ios/dd/Build/Products/Debug-iphonesimulator/Sightline.app; ID=io.github.8866cj.sightline
           xcrun simctl install $DEV $APP
           shot() { xcrun simctl terminate $DEV $ID || true; xcrun simctl launch $DEV $ID "${@:3}"; sleep $2; xcrun simctl io $DEV screenshot /tmp/sightline-out/ui-$1.png; }
-          shot 1-web 12; shot 2-record 8 -record; shot 3-empty 7 -demo -empty; shot 4-scans 14 -demo; shot 5-photo 12 -demo -open -unfold 0; shot 6-unfold 12 -demo -open -unfold 0.4; shot 7-scene 16 -demo -open; shot 8-place 24 -demo -open -place; shot 9-export 16 -demo -open -send
+          shot 1-web 12; shot 2-record 8 -record; shot 3-empty 7 -demo -empty; shot 4-scans 14 -demo; shot 5-photo 18 -demo -open -unfold 0; shot 6-unfold 12 -demo -open -unfold 0.4; shot 7-scene 16 -demo -open; shot 8-place 24 -demo -open -place; shot 9-export 16 -demo -open -send
           xcrun simctl terminate $DEV $ID || true; (xcrun simctl io $DEV recordVideo --codec h264 -f /tmp/sightline-out/unfold.mp4 & echo $! > /tmp/pid); sleep 2; xcrun simctl launch $DEV $ID -demo -open; sleep 12; kill -INT $(cat /tmp/pid) || true; sleep 3
       - uses: actions/upload-artifact@v4
         if: always()
