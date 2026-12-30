@@ -1,0 +1,58 @@
+# Builds the iPhone app on GitHub's Macs. The unsigned Sightline.ipa is on the run's page, for Sideloadly.
+name: iPhone app
+on:
+  push: { branches: [ios-app], paths: ["ios/**", "camera/**", "mobile/**", "vendor/**", "*.html", ".github/workflows/ios.yml"] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare
+        run: |
+          brew install xcodegen
+          mkdir -p ios/web ios/Assets.xcassets/AppIcon.appiconset
+          cp -R index.html chromasmith-22.html favicon.ico manifest.webmanifest coi-serviceworker.min.js LICENSE LICENSES-MODELS.md assets camera mobile vendor ios/web/
+          sips -s format png -z 1024 1024 ios/icon.png --out ios/Assets.xcassets/AppIcon.appiconset/icon.png
+          echo '{"images":[{"filename":"icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > ios/Assets.xcassets/AppIcon.appiconset/Contents.json
+          echo '{"info":{"author":"xcode","version":1}}' > ios/Assets.xcassets/Contents.json
+          cd ios && xcodegen generate && xcodebuild -version
+      - name: Build for iPhone
+        run: |
+          cd ios && set -o pipefail
+          xcodebuild -project Sightline.xcodeproj -scheme Sightline -configuration Release -sdk iphoneos -derivedDataPath dd build 2>&1 | grep -E "error:|warning: (unre|var|imm)|BUILD" 
+          mkdir -p out/Payload && cp -R dd/Build/Products/Release-iphoneos/Sightline.app out/Payload/ && cd out && zip -qry Sightline.ipa Payload && ls -la
+      - uses: actions/upload-artifact@v4
+        with: { name: Sightline-ipa, path: ios/out/Sightline.ipa }
+      - name: Test in the simulator
+        run: |
+          cd ios && set -o pipefail
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) for x in d[k] if 'iPhone' in x['name'] and 'Pro Max' in x['name']][-1])")
+          echo "DEV=$DEV" >> $GITHUB_ENV; xcrun simctl boot $DEV || true
+          xcodebuild -project Sightline.xcodeproj -scheme Sightline -destination "id=$DEV" -derivedDataPath dd test 2>&1 | tee test.log | grep -E "error:|SCAN|BALL|CG video|WEB|Test Case.*(passed|failed)|TEST"
+      - name: Screenshots
+        if: always()
+        run: |
+          mkdir -p /tmp/sightline-out; APP=ios/dd/Build/Products/Debug-iphonesimulator/Sightline.app; ID=io.github.8866cj.sightline
+          xcrun simctl install $DEV $APP
+          shot() { xcrun simctl terminate $DEV $ID || true; xcrun simctl launch $DEV $ID "${@:3}"; sleep $2; xcrun simctl io $DEV screenshot /tmp/sightline-out/ui-$1.png; }
+          shot web 12; shot list 14 -demo; shot scene 14 -demo -open; shot cg 16 -demo -open -cg; shot export 8 -demo -open -export
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: results, path: "/tmp/sightline-out" }
+  blender:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: actions/download-artifact@v4
+        with: { name: results, path: r }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -yqq libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 >/dev/null
+          pip install -q "bpy>=4.2,<5" --extra-index-url https://download.blender.org/pypi/
+          mkdir x && cd x && unzip -q ../r/export.zip && find . | head -20 && cd .. && python ios/check_blender.py x

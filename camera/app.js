@@ -640,6 +640,10 @@ D.addEventListener('visibilitychange', () => {
   if (D.hidden) { gen++; stopCount(); cancelFrame(); stop(); }
   else if (S.started && ($('gate').hidden || $('gate').dataset.k !== 'first')) start();
 });
+// Inside the iPhone app (ios/): a way into its 3D side, which needs the camera to itself while it is open.
+const app = window.webkit?.messageHandlers?.sightline;
+if (app) { $('go3d').hidden = false; $('go3d').onclick = () => app.postMessage('3d'); }
+window.sightlineCamera = (on) => { if (on) { if (S.started && !stream) start(); } else { gen++; stopCount(); cancelFrame(); stop(); } };
 addEventListener('pageshow', (e) => { if (e.persisted && !stream && S.started) start(); });
 
 // Once the camera runs, quietly fetch what a first scan and offline use need.
