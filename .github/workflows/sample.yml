@@ -1,15 +1,16 @@
-# Renders the sample scan and the icon. "preview" in ios/sample/mode makes three stills; "final" makes everything. Runs only when that file changes.
+# Renders the sample scan and the icon. "preview" in ios/sample/mode makes three stills; "final" makes everything; "pack <run id>" only repacks the frames of an earlier run. Runs only when that file changes.
 name: Sample scene
 on: { push: { branches: [ios-app], paths: ["ios/sample/mode"] } }
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 jobs:
   plan:
     runs-on: ubuntu-latest
-    outputs: { mode: "${{ steps.m.outputs.mode }}" }
-    steps: [{ uses: actions/checkout@v4 }, { id: m, run: 'echo "mode=$(cat ios/sample/mode)" >> $GITHUB_OUTPUT' }]
+    outputs: { mode: "${{ steps.m.outputs.mode }}", run: "${{ steps.m.outputs.run }}" }
+    steps: [{ uses: actions/checkout@v4 }, { id: m, run: 'read -r a b < ios/sample/mode || true; echo "mode=$a" >> $GITHUB_OUTPUT; echo "run=${b:-$GITHUB_RUN_ID}" >> $GITHUB_OUTPUT' }]
   still:
     runs-on: ubuntu-latest
     needs: plan
+    if: needs.plan.outputs.mode != 'pack'
     timeout-minutes: 60
     strategy: { fail-fast: false, matrix: { what: [still, icon, mesh] } }
     steps:
@@ -40,14 +41,15 @@ jobs:
         with: { name: "sample-frames-${{ matrix.from }}", path: out }
   pack:
     runs-on: ubuntu-latest
-    needs: [still, frames]
+    needs: [plan, still, frames]
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.mode != 'preview' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - uses: actions/download-artifact@v4
-        with: { pattern: "sample-*", path: in }
+        with: { pattern: "sample-*", path: in, run-id: "${{ needs.plan.outputs.run }}", github-token: "${{ github.token }}" }
       - run: |
           sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg >/dev/null
           pip install -q "numpy<2" OpenEXR Imath pyliblzfse

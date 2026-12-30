@@ -17,7 +17,7 @@ try {
   const c = await b.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }), p = await c.newPage(); p.setDefaultTimeout(30000);
   c.on('request', (r) => { if (!/^(data|blob):/.test(r.url()) && !r.url().startsWith(origin)) outside.add(r.url()); });
   p.on('pageerror', (e) => errs.push(e.message));
-  let n = 0; const snap = (name) => process.env.SHOTS && p.screenshot({ path: `${process.env.SHOTS}/${width}-${++n}-${name}.png` });
+  let n = 0; const snap = async (name) => { if (process.env.SHOTS) { await p.waitForTimeout(700); await p.screenshot({ path: `${process.env.SHOTS}/${width}-${++n}-${name}.png` }); } };
   await p.addInitScript((photo) => {
     window.CAM = { x: 0, y: 0 }; window.T_shared = [];
     navigator.canShare = () => true; navigator.share = async ({ files }) => { window.T_shared.push(...files); }; // stands in for the iPhone share sheet
