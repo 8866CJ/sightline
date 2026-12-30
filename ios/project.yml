@@ -15,7 +15,7 @@ targets:
     sources:
       - Sources
       - { path: web, type: folder, buildPhase: resources }   # copied from the repository by the build
-      - { path: sample/Sample, type: folder, buildPhase: resources }   # the sample scan, made by sample/room.py
+      - { path: sample/Sample, type: folder, buildPhase: resources }   # the sample scan, made by sample/room.py and pack.py
       - Assets.xcassets
     settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: io.github.8866cj.sightline, ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon, MARKETING_VERSION: "1.0", CURRENT_PROJECT_VERSION: "1" } }
     info:
