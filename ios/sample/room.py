@@ -57,7 +57,7 @@ def model(a, at, turn=0.0, size=1.0, face=None):
 
 def room():
     plaster = material('plaster', (0.70, 0.62, 0.51), tex='white_plaster_02', scale=0.45, bump=0.35); wood = material('floor', tex='herringbone_parquet', scale=0.5, tint=(0.92, 0.80, 0.68)); trim = material('trim', (0.74, 0.72, 0.67), 0.45)
-    rug = material('rug', (0.66, 0.58, 0.47), tex='hessian_230', scale=4.5, bump=1.6); fringe = material('rug edge', (0.10, 0.13, 0.12), tex='hessian_230', scale=4.5, bump=1.6)
+    rug = material('rug', tex='hessian_230', scale=3.0, tint=(1.0, 0.93, 0.80), bump=1.0); fringe = material('rug edge', (0.10, 0.13, 0.12), tex='hessian_230', scale=4.5, bump=1.6)
     x0, x1, y0, y1, h = -2.3, 2.5, -2.7, 2.1, 2.7
     box('floor', (x0, y0, -0.1), (x1, y1, 0), wood); box('ceiling', (x0, y0, h), (x1, y1, h + 0.1), trim)
     box('back', (x0, y1, 0), (x1, y1 + 0.15, h), plaster); box('right', (x1, y0, 0), (x1 + 0.15, y1, h), plaster); box('front', (x0, y0 - 0.15, 0), (x1, y0, h), plaster)
@@ -84,7 +84,7 @@ def room():
     sky = bpy.data.objects.new('sky', bpy.data.lights.new('sky', 'AREA')); S.collection.objects.link(sky); sky.data.shape = 'RECTANGLE'; sky.data.size = b - a; sky.data.size_y = t - s; sky.data.energy = 95; sky.data.color = (0.78, 0.88, 1.0)
     sky.location = (x0 - 0.3, (a + b) / 2, (s + t) / 2); sky.rotation_euler = Vector((1, 0, 0)).to_track_quat('-Z', 'Z').to_euler(); sky.visible_camera = False
     w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.80, 0.90, 1.0, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 2.2
-    S.view_settings.exposure = 0.85
+    S.view_settings.exposure = 0.6
 
 def walk(n):
     """Somebody strolling round the chair: a slow arc, a step's bob, and a hand that is never quite still."""
@@ -120,7 +120,7 @@ if MODE == 'mesh':
     json.dump([[list(r) for r in flip @ walk(n)] for n in range(N)], open(OUT / 'path.json', 'w')); print('mesh', len(V), len(T))
 if MODE == 'icon':
     # A line of viewfinder frames running straight to one point of light: a sightline.
-    S.render.resolution_x = S.render.resolution_y = 1024; C.samples = 256; S.view_settings.exposure = 0
+    S.render.resolution_x = S.render.resolution_y = 1024; C.samples = 256; S.view_settings.exposure = 0; S.view_settings.view_transform = 'Khronos PBR Neutral'; S.view_settings.look = 'None'
     def frame(z, half, arm, r, mat):
         for sx in (-1, 1):
             for sy in (-1, 1):
@@ -130,16 +130,16 @@ if MODE == 'icon':
                 o = bpy.data.objects.new('c', cu); S.collection.objects.link(o); cu.materials.append(mat)
                 for e in (pts[0], pts[-1]):
                     bpy.ops.mesh.primitive_uv_sphere_add(radius=r, segments=48, ring_count=24, location=e); bpy.ops.object.shade_smooth(); bpy.context.object.data.materials.append(mat)
-    for i in range(4):
-        k = i / 3; m = material(f'f{i}', (1.0, 0.70 - 0.16 * k, 0.30 - 0.16 * k), 0.24, 0.35); b = m.node_tree.nodes['Principled BSDF']; b.inputs['Coat Weight'].default_value = 0.8
-        b.inputs['Emission Color'].default_value = (1.0, 0.56, 0.16, 1); b.inputs['Emission Strength'].default_value = 0.22 + 0.40 * k; frame(-i * 1.9, 1.0, 0.52, 0.066, m)
+    for i, (z, r) in enumerate([(0, 0.088), (-2.5, 0.088), (-6.6, 0.088)]):
+        k = i / 2; m = material(f'f{i}', (1.0, 0.60 - 0.18 * k, 0.17 - 0.09 * k), 0.26, 0.55); b = m.node_tree.nodes['Principled BSDF']; b.inputs['Coat Weight'].default_value = 0.7
+        b.inputs['Emission Color'].default_value = (1.0, 0.52, 0.13, 1); b.inputs['Emission Strength'].default_value = 0.30 + 0.35 * k; frame(z, 1.0, 0.60, r, m)
     g = material('light', (1, 1, 1)); b = g.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (1, 0.80, 0.48, 1); b.inputs['Emission Strength'].default_value = 60
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.17, segments=64, ring_count=32, location=(0, 0, -7.6)); bpy.context.object.data.materials.append(g)
-    back = material('back', (0.020, 0.030, 0.028), 0.5); bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, -9.2)); bpy.context.object.data.materials.append(back)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.26, segments=64, ring_count=32, location=(0, 0, -9.5)); bpy.context.object.data.materials.append(g)
+    back = material('back', (0.020, 0.030, 0.028), 0.5); bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, -11.5)); bpy.context.object.data.materials.append(back)
     for at, size, power, col in [((-3.0, 4.5, 4.0), 3.0, 620, (1, 0.94, 0.84)), ((4.5, -2.0, 3.5), 2.5, 160, (0.55, 0.80, 1.0))]:
         l = bpy.data.objects.new('l', bpy.data.lights.new('l', 'AREA')); S.collection.objects.link(l); l.data.size = size; l.data.energy = power; l.data.color = col; l.location = at; l.rotation_euler = (Vector((0, 0, -1)) - Vector(at)).to_track_quat('-Z', 'Y').to_euler()
     w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.012, 0.018, 0.017, 1)
-    c = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); S.collection.objects.link(c); S.camera = c; at, to = Vector((0.52, 0.40, 4.3)), Vector((0.03, 0.02, -0.9)); c.data.lens = 50
+    c = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); S.collection.objects.link(c); S.camera = c; at, to = Vector((0.20, 0.16, 4.3)), Vector((0.0, 0.0, 0.0)); c.data.lens = 54
     zz = (at - to).normalized(); xx = Vector((0, 1, 0)).cross(zz).normalized(); yy = zz.cross(xx); c.matrix_world = Matrix.Translation(at) @ Matrix((xx, yy, zz)).transposed().to_4x4()
     S.use_nodes = True; T = S.node_tree; T.nodes.clear(); rl = T.nodes.new('CompositorNodeRLayers'); gl = T.nodes.new('CompositorNodeGlare'); gl.glare_type = 'FOG_GLOW'; gl.quality = 'HIGH'; gl.threshold = 1.2; gl.size = 8; co = T.nodes.new('CompositorNodeComposite'); T.links.new(rl.outputs[0], gl.inputs[0]); T.links.new(gl.outputs[0], co.inputs[0])
     S.render.filepath = str((OUT / 'icon.png').resolve()); bpy.ops.render.render(write_still=True)

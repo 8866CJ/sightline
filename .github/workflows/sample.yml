@@ -38,3 +38,19 @@ jobs:
           python ios/sample/room.py frames out ${{ matrix.from }} $((${{ matrix.from }} + 8)) 2>&1 | grep -E "Error|error|Traceback" || true; ls out | wc -l
       - uses: actions/upload-artifact@v4
         with: { name: "sample-frames-${{ matrix.from }}", path: out }
+  pack:
+    runs-on: ubuntu-latest
+    needs: [still, frames]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "sample-*", path: in }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg >/dev/null
+          pip install -q "numpy<2" OpenEXR Imath pyliblzfse
+          python ios/sample/pack.py in in/sample-mesh Sample
+      - uses: actions/upload-artifact@v4
+        with: { name: Sample, path: Sample }
