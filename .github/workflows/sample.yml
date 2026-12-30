@@ -1,6 +1,6 @@
-# Renders the sample scan and the icon. "preview" in ios/sample/mode makes three stills; "final" makes everything.
+# Renders the sample scan and the icon. "preview" in ios/sample/mode makes three stills; "final" makes everything. Runs only when that file changes.
 name: Sample scene
-on: { push: { branches: [ios-app], paths: ["ios/sample/**", ".github/workflows/sample.yml"] } }
+on: { push: { branches: [ios-app], paths: ["ios/sample/mode"] } }
 permissions: { contents: read }
 jobs:
   plan:

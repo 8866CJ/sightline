@@ -78,7 +78,7 @@ struct Scans: View {
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                if items.isEmpty { Empty().containerRelativeFrame(.vertical) { h, _ in h * 0.8 } } else {
+                if items.isEmpty { Empty { r in items = Recording.all(); path = [r] } } else {
                     // The newest scan leads; the rest follow as a contact sheet.
                     if let r = items.first { tile(r, 0.86).padding(.bottom, 3) }
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 3), GridItem(.flexible(), spacing: 3)], spacing: 3) {
@@ -98,7 +98,7 @@ struct Scans: View {
         .task {
             let a = CommandLine.arguments
             guard a.contains("-demo"), !a.contains("-empty") else { if a.contains("-empty") { items = [] }; return }
-            if items.isEmpty, let r = try? await Demo.make() { items = [r] }
+            if items.isEmpty { var r = Recording.sample(); if r == nil { r = try? await Demo.make() }; items = r.map { [$0] } ?? [] }
             if a.contains("-open"), let r = items.first { path = [r] }
         }
         #endif
@@ -124,34 +124,21 @@ struct Thumb: View {
     }
 }
 
-/// What the 3D side does, shown rather than told: a flat frame of dots lifts into a landscape, once.
+/// Nothing recorded yet: offer the sample place, which shows what the 3D side does better than any description.
 struct Empty: View {
-    @Environment(\.accessibilityReduceMotion) private var calm
-    @State private var born = Date()
+    let open: (Recording) -> Void
     var body: some View {
-        VStack(spacing: 28) {
-            TimelineView(.animation(paused: calm)) { t in
-                let k = calm ? 1 : min(1, max(0, t.date.timeIntervalSince(born) - 0.7) / 2.2), e = 1 - pow(1 - k, 4)
-                Canvas { g, s in
-                    func at(_ x: Double, _ y: Double, _ z: Double) -> CGPoint {      // tips the sheet back and gives it height as e goes from 0 to 1
-                        let a = e * 1.02, yy = y * cos(a) - z * e * sin(a), zz = y * sin(a) + z * e * cos(a), p = 3.4 / (3.4 - zz)
-                        return CGPoint(x: s.width / 2 + x * p * s.width * 0.27, y: s.height / 2 - 20 + yy * p * s.width * 0.27)
-                    }
-                    for i in 0...34 { for j in 0...44 {
-                        let x = Double(i) / 17 - 1, y = (Double(j) / 22 - 1) * 1.3, z = 0.42 * exp(-((x - 0.25) * (x - 0.25) + (y + 0.2) * (y + 0.2)) * 5) + 0.16 * sin(x * 4 + 1) * cos(y * 3)
-                        let p = at(x, y, z), glow = 0.3 + max(0, z) * 1.6
-                        g.fill(Path(ellipseIn: CGRect(x: p.x - 1.1, y: p.y - 1.1, width: 2.2, height: 2.2)), with: .color(.bright.opacity(min(1, glow))))
-                    } }
-                    for (x, y) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
-                        var c = Path(); c.move(to: at(x * 0.78, y * 1.42, 0)); c.addLine(to: at(x * 1.1, y * 1.42, 0)); c.addLine(to: at(x * 1.1, y * 1.1, 0))
-                        g.stroke(c, with: .color(.bright), style: .init(lineWidth: 4, lineCap: .round, lineJoin: .round))
-                    }
-                }
-            }.frame(height: 340).accessibilityHidden(true)
-            VStack(spacing: 10) {
-                Text("Walk around it.\nKeep the place.").font(.system(size: 34, weight: .bold)).tracking(-0.8).multilineTextAlignment(.center)
-                Text("Video, real distances and your exact path, ready for CGI.").foregroundStyle(Color.dim).multilineTextAlignment(.center)
-            }.padding(.horizontal, 24)
+        VStack(alignment: .leading, spacing: 0) {
+            Button { if let r = Recording.sample() { open(r) } } label: {
+                Color.raised.aspectRatio(0.8, contentMode: .fit).overlay { Image("SamplePoster").resizable().scaledToFill() }.clipped()
+                    .overlay { LinearGradient(colors: [.clear, .clear, Color.paper.opacity(0.85)], startPoint: .top, endPoint: .bottom) }
+                    .overlay { Corners(arm: 30).stroke(Color.bright, style: .init(lineWidth: 4, lineCap: .round, lineJoin: .round)).padding(18) }
+                    .overlay(alignment: .bottomLeading) { HStack(spacing: 8) { Image(systemName: "cube.transparent"); Text("Step inside the sample room") }.font(.body.weight(.semibold)).foregroundStyle(.white).padding(34) }
+            }.buttonStyle(Shutter())
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Walk around it.\nKeep the place.").font(.system(size: 34, weight: .bold)).tracking(-0.8)
+                Text("Video, real distances and your exact path, ready for CGI.").foregroundStyle(Color.dim)
+            }.padding(20)
         }.foregroundStyle(Color.chalk)
     }
 }

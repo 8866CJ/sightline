@@ -90,6 +90,15 @@ final class Recording: Identifiable, Hashable {
         ((try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? [])
             .compactMap(Recording.init(dir:)).sorted { $0.info.created > $1.info.created }
     }
+    /// A place to try before you have recorded one. It is copied in, so it behaves like any other scan and can be deleted.
+    static func sample() -> Recording? {
+        let to = root.appending(path: "sample")
+        if let r = Recording(dir: to) { return r }
+        guard let from = Bundle.main.resourceURL?.appending(path: "Sample") else { return nil }
+        try? FileManager.default.removeItem(at: to)
+        try? FileManager.default.copyItem(at: from, to: to)
+        return Recording(dir: to)
+    }
     init?(dir: URL) {
         self.dir = dir
         guard let d = try? Data(contentsOf: dir.appending(path: "info.json")), let i = try? JSONDecoder().decode(Info.self, from: d), i.frames > 0 else { return nil }

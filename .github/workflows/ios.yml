@@ -18,6 +18,8 @@ jobs:
           sips -s format png -z 1024 1024 ios/icon.png --out ios/Assets.xcassets/AppIcon.appiconset/icon.png
           echo '{"images":[{"filename":"icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > ios/Assets.xcassets/AppIcon.appiconset/Contents.json
           echo '{"info":{"author":"xcode","version":1}}' > ios/Assets.xcassets/Contents.json
+          mkdir -p ios/Assets.xcassets/SamplePoster.imageset && cp ios/sample/poster.jpg ios/Assets.xcassets/SamplePoster.imageset/
+          echo '{"images":[{"filename":"poster.jpg","idiom":"universal"}],"info":{"author":"xcode","version":1}}' > ios/Assets.xcassets/SamplePoster.imageset/Contents.json
           cd ios && xcodegen generate && xcodebuild -version
       - name: Build for iPhone
         run: |
