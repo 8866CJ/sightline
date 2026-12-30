@@ -269,11 +269,13 @@ function tick() {
   if (!F.low) for (const k of 'xywh') F.box[k] += (r.box[k] - F.box[k]) * .6; // takes the shake out
   const g = F.g = F.m.guidance(F.box, { canZoomIn: z < l.max - .01, canZoomOut: z > l.min + .01 });
   // Lights up after 120 ms lined up; goes out only after 350 ms clearly off, so it can't flicker.
-  const near = g.aligned || (F.lit && Math.hypot(g.dx, g.dy) < .09 && Math.abs(g.zoom - 1) < .2);
+  const headless = F.m.HEADLESS && F.shots[F.i].move === F.m.HEADLESS; // lining up can't bring back what the camera doesn't see
+  const near = !headless && (g.aligned || F.lit && Math.hypot(g.dx, g.dy) < .09 && Math.abs(g.zoom - 1) < .2);
   if (near) { offAt = 0; onAt ||= now; if (!F.lit && now - onAt > 120) light(true); }
   else { onAt = 0; offAt ||= now; if (F.lit && now - offAt > 350) light(false); }
   place();
-  if (F.lit) { chip('check', 'Lined up', { lit: true }); say('Lined up. Take the photo.', true); }
+  if (headless) { const done = F.box.y - F.shots[F.i].box.y > .06; $('rescan').hidden = false; $('frameNext').hidden = true; $('why').textContent = done ? 'That’s better' : 'The head is cut off'; $('tip').textContent = 'Then look for a shot again'; if (done) chip('find', 'Now rescan'); else chip('arrow', 'Tilt up', { deg: -90 }); }
+  else if (F.lit) { chip('check', 'Lined up', { lit: true }); say('Lined up. Take the photo.', true); }
   else {
     const far = !/zoom|step|closer|back/i.test(g.text), dx = mirrored ? -g.dx : g.dx, text = (mirrored ? swapSides(g.text) : g.text).replace(/(\d)x\b/, '$1×');
     chip(far ? 'arrow' : g.zoom > 1 ? 'in' : 'out', text, { deg: far ? Math.round(Math.atan2(g.dy, dx) * 57.3 / 15) * 15 : 0 }); say(text);

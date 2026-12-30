@@ -484,9 +484,11 @@ function exposureFor(box, a, subject) {
   return { exposure: Math.round(ev * 10) / 10, light };
 }
 
+export const HEADLESS = 'Tilt up, the head is cut off'; // no crop can fix this one
+
 function moveTip(box, subject) {
   if (!subject) return;
-  if ((subject.kind === 'person' || FACED.has(subject.name)) && subject.top < 0.01 && !subject.faces?.some(f => f.y > 0.03)) return 'Tilt up, the head is cut off';
+  if ((subject.kind === 'person' || FACED.has(subject.name)) && subject.top < 0.01 && !subject.faces?.some(f => f.y > 0.03)) return HEADLESS;
   if (subject.kind === 'person') {
     if (subject.faces.some(f => f.above)) return 'Lower the phone to eye level';
     const f = subject.faces[0];
